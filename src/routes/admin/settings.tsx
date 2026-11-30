@@ -257,7 +257,7 @@ function SettingsPage() {
         <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
           <li>ডেটাবেস ও অথ: নিজস্ব Supabase প্রজেক্ট</li>
           <li>ছবি স্টোরেজ: Cloudflare R2 (প্রক্সি সহ)</li>
-          <li>AI প্রোভাইডার: Lovable AI → Groq → Cerebras → Gemini (ফলব্যাক চেইন)</li>
+          <li>AI প্রোভাইডার: Gemini → OpenRouter → Groq (ফলব্যাক চেইন); Lovable AI বন্ধ</li>
         </ul>
       </div>
     </div>

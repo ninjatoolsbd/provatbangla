@@ -23,7 +23,7 @@ describe("Lovable-credit AI is disabled", () => {
     configureExternalKeys();
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    await expect(generateTextWithFallback({ system: "test", prompt: "test", preferred: "lovable" })).rejects.toThrow("কোনো AI প্রোভাইডার");
+    await expect(generateTextWithFallback({ system: "test", prompt: "test" })).rejects.toThrow("কোনো AI প্রোভাইডার");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

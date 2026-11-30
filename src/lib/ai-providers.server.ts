@@ -3,7 +3,7 @@
  * Priority: Gemini (Multiple Keys) -> OpenRouter -> Groq
  */
 
-export type ProviderName = "gemini" | "openrouter" | "groq" | "lovable";
+export type ProviderName = "gemini" | "openrouter" | "groq";
 
 export type TextResult = { text: string; provider: ProviderName };
 
