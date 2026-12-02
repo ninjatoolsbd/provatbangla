@@ -17,7 +17,15 @@ export const Route = createFileRoute("/news/$id")({
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
-      return { meta: [{ title: "সংবাদটি পাওয়া যায়নি — প্রভাতবাংলা" }, { name: "robots", content: "noindex" }] };
+      return { meta: [
+        { title: "সংবাদটি পাওয়া যায়নি — প্রভাতবাংলা" },
+        { name: "description", content: "প্রভাতবাংলার এই সংবাদটি পাওয়া যায়নি।" },
+        { property: "og:title", content: "সংবাদটি পাওয়া যায়নি — প্রভাতবাংলা" },
+        { property: "og:description", content: "প্রভাতবাংলার এই সংবাদটি পাওয়া যায়নি।" },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary" },
+        { name: "robots", content: "noindex" },
+      ] };
     }
     const { article } = loaderData;
     return {
@@ -26,8 +34,12 @@ export const Route = createFileRoute("/news/$id")({
         { name: "description", content: article.excerpt.slice(0, 155) },
         { property: "og:title", content: article.title },
         { property: "og:description", content: article.excerpt.slice(0, 155) },
-        { property: "og:image", content: article.image },
-        { name: "twitter:image", content: article.image },
+        { property: "og:type", content: "article" },
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(article.image.startsWith("https://") ? [
+          { property: "og:image", content: article.image },
+          { name: "twitter:image", content: article.image },
+        ] : []),
       ],
     };
   },

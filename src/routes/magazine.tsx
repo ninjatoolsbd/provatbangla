@@ -23,6 +23,10 @@ export const Route = createFileRoute('/magazine')({
   },
   head: () => ({
     meta: [
+      { property: "og:title", content: "ম্যাগাজিন — প্রভাতবাংলা" },
+      { property: "og:description", content: "প্রভাতবাংলা ম্যাগাজিনের সংবাদ ও প্রতিবেদন পড়ুন।" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "ম্যাগাজিন — প্রভাতবাংলা" },
       { name: "description", content: "প্রভাতবাংলা ম্যাগাজিন - বইয়ের মতো উল্টে পড়ার এক অনন্য অভিজ্ঞতা।" }
     ]

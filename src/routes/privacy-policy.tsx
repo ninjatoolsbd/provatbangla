@@ -7,6 +7,8 @@ import { Shield, Eye, Lock, Cookie, UserX, Server } from "lucide-react";
 export const Route = createFileRoute("/privacy-policy")({
   head: () => ({
     meta: [
+      { property: "og:description", content: "প্রভাতবাংলায় আপনার তথ্য সংগ্রহ, ব্যবহার ও সংরক্ষণের নীতি।" },
+      { name: "twitter:card", content: "summary" },
       { title: "গোপনীয়তা নীতি — প্রভাতবাংলা" },
       {
         name: "description",

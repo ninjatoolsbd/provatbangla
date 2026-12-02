@@ -5,6 +5,10 @@ import { SiteFooter } from '@/components/site-footer';
 export const Route = createFileRoute('/about-us')({
   head: () => ({
     meta: [
+      { property: "og:title", content: "আমাদের সম্পর্কে | প্রভাতবাংলা" },
+      { property: "og:description", content: "প্রভাতবাংলা সম্পর্কে বিস্তারিত জানুন।" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: 'আমাদের সম্পর্কে | প্রভাতবাংলা' },
       { name: 'description', content: 'প্রভাতবাংলা সম্পর্কে বিস্তারিত জানুন।' },
     ],

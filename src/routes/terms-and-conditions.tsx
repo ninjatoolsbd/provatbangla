@@ -7,6 +7,8 @@ import { Scale, ShieldCheck, FileText, Gavel, UserCheck } from "lucide-react";
 export const Route = createFileRoute("/terms-and-conditions")({
   head: () => ({
     meta: [
+      { property: "og:description", content: "প্রভাতবাংলার ব্যবহারের শর্তাবলি এবং নিয়মকানুন।" },
+      { name: "twitter:card", content: "summary" },
       { title: "ব্যবহারের শর্তাবলি — প্রভাতবাংলা" },
       {
         name: "description",

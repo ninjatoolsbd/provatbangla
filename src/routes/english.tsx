@@ -7,6 +7,10 @@ export const Route = createFileRoute('/english')({
   component: EnglishRedirectPage,
   head: () => ({
     meta: [
+      { property: "og:title", content: "English News — Provat Bangla" },
+      { property: "og:description", content: "Latest news from Bangladesh and around the world in English." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "English News — Provat Bangla" },
       { name: "description", content: "Latest news from Bangladesh and around the world in English." }
     ]

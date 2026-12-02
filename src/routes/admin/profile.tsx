@@ -9,6 +9,11 @@ import { Loader2, Save, User } from "lucide-react";
 export const Route = createFileRoute("/admin/profile")({
   head: () => ({
     meta: [
+      { name: "description", content: "প্রভাতবাংলা অ্যাকাউন্টের প্রোফাইল ও নাম পরিচালনা করুন।" },
+      { property: "og:title", content: "আমার প্রোফাইল — প্রভাতবাংলা অ্যাডমিন" },
+      { property: "og:description", content: "প্রভাতবাংলা অ্যাকাউন্টের প্রোফাইল ও নাম পরিচালনা করুন।" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "আমার প্রোফাইল — প্রভাতবাংলা অ্যাডমিন" },
       { name: "robots", content: "noindex" },
     ],

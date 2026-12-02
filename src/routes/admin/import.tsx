@@ -10,6 +10,17 @@ import { collectCategories, guessCategory, parseWxr, type WpPost } from "@/lib/w
 import { importWpPosts } from "@/lib/wp-import.functions";
 
 export const Route = createFileRoute("/admin/import")({
+  head: () => ({
+    meta: [
+      { title: "সংবাদ আমদানি — প্রভাতবাংলা অ্যাডমিন" },
+      { name: "description", content: "প্রভাতবাংলায় সংরক্ষিত সংবাদ ফাইল থেকে আমদানি করুন।" },
+      { property: "og:title", content: "সংবাদ আমদানি — প্রভাতবাংলা অ্যাডমিন" },
+      { property: "og:description", content: "প্রভাতবাংলায় সংরক্ষিত সংবাদ ফাইল থেকে আমদানি করুন।" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
   component: ImportPage,
 });
 

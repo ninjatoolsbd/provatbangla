@@ -11,6 +11,10 @@ export const Route = createFileRoute('/archive')({
   component: ArchivePage,
   head: () => ({
     meta: [
+      { property: "og:title", content: "আর্কাইভ — প্রভাতবাংলা" },
+      { property: "og:description", content: "প্রভাতবাংলার পুরনো সংবাদ ও প্রতিবেদন খুঁজুন।" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "আর্কাইভ — প্রভাতবাংলা" },
       { name: "description", content: "প্রভাতবাংলা সংবাদ আর্কাইভ - সব পুরনো সংবাদ এখন এক জায়গায়।" }
     ]

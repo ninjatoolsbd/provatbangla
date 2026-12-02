@@ -7,6 +7,8 @@ import { MapPin, Phone, Mail, Clock, Users, Send } from "lucide-react";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
+      { property: "og:description", content: "প্রভাতবাংলার সংবাদ ও বিজ্ঞাপন সংক্রান্ত যোগাযোগের তথ্য।" },
+      { name: "twitter:card", content: "summary" },
       { title: "যোগাযোগ — প্রভাতবাংলা" },
       {
         name: "description",
