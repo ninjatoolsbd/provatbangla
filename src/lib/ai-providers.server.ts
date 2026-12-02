@@ -1,246 +1,110 @@
-/**
- * Multi-provider text generation with hierarchical fallback.
- * Priority: Gemini (Multiple Keys) -> OpenRouter -> Groq
- */
-
-export type ProviderName = "gemini" | "openrouter" | "groq";
-
+/** Fixed text AI priority. Values are read only from encrypted server secrets. */
+import { TEXT_AI_PROVIDERS, TEXT_AI_SECRET_NAMES, type ProviderName, type TextAiSecretName } from "./text-ai-config";
+export type { ProviderName } from "./text-ai-config";
 export type TextResult = { text: string; provider: ProviderName };
 
+type RequestOptions = { key: string; system: string; prompt: string; json?: boolean };
+
 function extractJsonBlock(raw: string) {
-  // Try to find anything between { and } including nested braces
   const start = raw.indexOf("{");
   const end = raw.lastIndexOf("}");
   if (start === -1 || end === -1) return raw.trim();
-  
-  let jsonCandidate = raw.slice(start, end + 1).trim();
-  
-  // Clean up potential markdown code fences if they were captured inside
-  jsonCandidate = jsonCandidate.replace(/^```(?:json)?\s*/i, "").replace(/```$/i, "");
-  
-  // Final safeguard: remove any non-printable control characters that break JSON
-  jsonCandidate = jsonCandidate.replace(/[\u0000-\u001F\u007F-\u009F]/g, "");
-  
-  return jsonCandidate;
+  return raw.slice(start, end + 1).trim().replace(/[\u0000-\u001F\u007F-\u009F]/g, "");
 }
 
-/**
- * Google Gemini API Implementation
- */
-async function geminiApi(opts: { key: string; system: string; prompt: string }) {
-  // Ordered by preference: flash-latest is often best for standard tasks
+async function requestJson(url: string, headers: Record<string, string>, body: object, provider: string) {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "POST", headers: { "Content-Type": "application/json", ...headers },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(12000), redirect: "manual",
+    });
+  } catch {
+    // Never propagate upstream errors: they may contain a URL, header or key.
+    throw new Error(`${provider}: সংযোগ ব্যর্থ বা সময় শেষ`);
+  }
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error(`${provider}: HTTP ${response.status}`);
+  }
+  try { return await response.json(); }
+  catch { throw new Error(`${provider}: উত্তর পড়া যায়নি`); }
+}
+
+async function geminiApi(opts: RequestOptions) {
   const models = ["gemini-flash-latest", "gemini-3.6-flash", "gemini-2.5-flash", "gemini-pro-latest"];
-  const versions = ["v1beta", "v1"];
-  
-  let lastError: Error | null = null;
-
   for (const model of models) {
-    for (const version of versions) {
+    for (const version of ["v1beta", "v1"]) {
       try {
-        const url = `https://generativelanguage.googleapis.com/${version}/models/${model}:generateContent?key=${opts.key}`;
-        
-        const body = {
-          contents: [{
-            role: "user",
-            parts: [{ text: `${opts.system}\n\n${opts.prompt}` }]
-          }],
-          generationConfig: {
-            temperature: 0.5,
-            maxOutputTokens: 8192,
-          }
-        };
-
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        });
-
-        if (res.status === 404) {
-          continue;
-        }
-
-        if (!res.ok) {
-          const errorText = await res.text();
-          let detail = "";
-          try {
-            const parsed = JSON.parse(errorText);
-            detail = parsed.error?.message || errorText;
-          } catch {
-            detail = errorText;
-          }
-          throw new Error(`Gemini Error: ${res.status} ${detail.slice(0, 200)}`);
-        }
-
-        const data = await res.json();
-        
-        // Check for safety blocks
-        if (data.candidates?.[0]?.finishReason === "SAFETY") {
-          throw new Error("Gemini Safety Block: content flagged");
-        }
-
-        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        if (!text) throw new Error("Gemini returned empty response");
+        const data = await requestJson(
+          `https://generativelanguage.googleapis.com/${version}/models/${model}:generateContent`,
+          { "x-goog-api-key": opts.key },
+          { contents: [{ role: "user", parts: [{ text: `${opts.system}\n\n${opts.prompt}` }] }],
+            generationConfig: { temperature: 0.5, maxOutputTokens: 8192, ...(opts.json ? { responseMimeType: "application/json" } : {}) } },
+          "Gemini",
+        );
+        if (data.candidates?.[0]?.finishReason === "SAFETY") throw new Error("Gemini: নিরাপত্তাজনিত বাধা");
+        const text = data.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text ?? "").join("") ?? "";
+        if (!text.trim()) throw new Error("Gemini: খালি উত্তর");
         return text;
-      } catch (e) {
-        lastError = e instanceof Error ? e : new Error(String(e));
-        if (!String(e).includes("404")) {
-          throw e; 
-        }
+      } catch (error) {
+        if (error instanceof Error && error.message === "Gemini: HTTP 404") continue;
+        throw error;
       }
     }
   }
-
-  throw lastError || new Error("Gemini model not found");
+  throw new Error("Gemini: মডেল পাওয়া যায়নি");
 }
 
-/**
- * OpenRouter API Implementation
- */
-async function openrouterApi(opts: { key: string; system: string; prompt: string; json: boolean }) {
-  const url = "https://openrouter.ai/api/v1/chat/completions";
-  
-  const body = {
-    model: "meta-llama/llama-3.3-70b-instruct",
+async function runTextProvider(provider: ProviderName, opts: RequestOptions): Promise<string> {
+  if (provider === "gemini") return geminiApi(opts);
+  const config = TEXT_AI_PROVIDERS.find(item => item.name === provider);
+  if (!config || !("baseUrl" in config)) throw new Error("অজানা AI প্রোভাইডার");
+  const data = await requestJson(`${config.baseUrl}/chat/completions`, {
+    Authorization: `Bearer ${opts.key}`,
+    ...(provider === "openrouter" ? { "HTTP-Referer": "https://provatbangla.com", "X-Title": "ProvatBangla News Editor" } : {}),
+  }, {
+    model: config.model,
     messages: [
-      { role: "system", content: opts.system },
-      { role: "user", content: opts.prompt }
+      { role: "system", content: `${opts.system}${opts.json ? "\nReturn only a valid JSON object, without markdown." : ""}` },
+      { role: "user", content: opts.prompt },
     ],
-    ...(opts.json ? { response_format: { type: "json_object" } } : {}),
-  };
-
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${opts.key}`,
-      "HTTP-Referer": "https://lovable.dev",
-      "X-Title": "ProbhatBangla News Editor",
-    },
-    body: JSON.stringify(body),
-  });
-
-  if (!res.ok) {
-    const errorText = await res.text();
-    throw new Error(`OpenRouter Error: ${res.status} ${errorText.slice(0, 100)}`);
-  }
-
-  const data = await res.json();
-  const text = data.choices?.[0]?.message?.content || "";
-  if (!text) throw new Error("OpenRouter returned empty response");
+    ...(provider === "openrouter" && opts.json ? { response_format: { type: "json_object" } } : {}),
+    ...(provider === "groq" ? { temperature: 0.7 } : {}),
+  }, config.label);
+  const text = data.choices?.[0]?.message?.content;
+  if (typeof text !== "string" || !text.trim()) throw new Error(`${config.label}: খালি উত্তর`);
   return text;
 }
 
-/**
- * Groq API Implementation
- */
-async function groqApi(opts: { key: string; system: string; prompt: string }) {
-  const url = "https://api.groq.com/openai/v1/chat/completions";
-  
-  const body = {
-    model: "llama-3.3-70b-versatile",
-    messages: [
-      { role: "system", content: opts.system },
-      { role: "user", content: opts.prompt }
-    ],
-    temperature: 0.7,
-  };
-
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${opts.key}`,
-    },
-    body: JSON.stringify(body),
-  });
-
-  if (!res.ok) {
-    const errorText = await res.text();
-    throw new Error(`Groq Error: ${res.status}`);
-  }
-
-  const data = await res.json();
-  const text = data.choices?.[0]?.message?.content || "";
-  if (!text) throw new Error("Groq returned empty response");
-  return text;
+export function getTextAiConfiguration() {
+  return TEXT_AI_PROVIDERS.map(provider => ({
+    name: provider.name,
+    label: provider.label,
+    model: provider.model,
+    keys: provider.secretNames.map(secretName => ({ secretName, configured: Boolean(process.env[secretName]?.trim()) })),
+  }));
 }
 
 export async function generateTextWithFallback(args: {
   system: string;
   prompt: string;
   json?: boolean;
+  /** Legacy callers may supply this, but must not reorder the fixed queue. */
   preferred?: ProviderName | "auto" | undefined;
 }): Promise<TextResult> {
-  // Load keys from both Env and DB Settings
-  const { fetchSettings } = await import("./cms");
-  const settings = (await fetchSettings().catch(() => ({}))) as Record<string, string>;
-
-  const geminiKeys: string[] = [];
-  for (let i = 1; i <= 5; i++) {
-    const key = settings[`GEMINI_API_KEY_${i}`] || process.env[`GEMINI_API_KEY_${i}`];
-    if (key && key.trim().length > 10) { // Only use non-empty, valid-looking keys
-      geminiKeys.push(key.trim());
-    }
-  }
-  
-  // Legacy support for comma separated key
-  const legacyGemini = (settings["GEMINI_API_KEY"] || process.env["GEMINI_API_KEY"] || "") as string;
-  if (legacyGemini) {
-    geminiKeys.push(...legacyGemini.split(",").map(k => k.trim()).filter(Boolean));
-  }
-  
-  const openrouterKey = settings["OPENROUTER_API_KEY"] || process.env["OPENROUTER_API_KEY"];
-  const groqKey = settings["GROQ_API_KEY"] || process.env["GROQ_API_KEY"];
-
   const json = args.json ?? false;
-
-  // Build the hierarchical queue: Gemini Keys -> OpenRouter -> Groq
-  const queue: { name: ProviderName; run: (key: string) => Promise<string>; keys: string[] }[] = [];
-
-  // If a preferred provider is specified, put it first
-  const preferred = args.preferred || "auto";
-
-  const availableProviders = [
-    {
-      name: "gemini" as ProviderName,
-      keys: geminiKeys,
-      run: (key: string) => geminiApi({ key, system: args.system, prompt: args.prompt }),
-    },
-    {
-      name: "openrouter" as ProviderName,
-      keys: openrouterKey ? [openrouterKey] : [],
-      run: (key: string) => openrouterApi({ key, system: args.system, prompt: args.prompt, json }),
-    },
-    {
-      name: "groq" as ProviderName,
-      keys: groqKey ? [groqKey] : [],
-      run: (key: string) => groqApi({ key, system: args.system, prompt: args.prompt }),
-    },
-  ];
-
-  if (preferred !== "auto") {
-    const pref = availableProviders.find(p => p.name === preferred);
-    if (pref && pref.keys.length > 0) queue.push(pref);
-    availableProviders.filter(p => p.name !== preferred && p.keys.length > 0).forEach(p => queue.push(p));
-  } else {
-    availableProviders.filter(p => p.keys.length > 0).forEach(p => queue.push(p));
-  }
-
-  if (queue.length === 0) {
-    throw new Error("কোনো AI প্রোভাইডার কনফিগার করা নেই (Gemini, OpenRouter, বা Groq)।");
-  }
-
+  const queue = TEXT_AI_PROVIDERS.map(provider => ({
+    ...provider,
+    keys: provider.secretNames.map(name => process.env[name]?.trim()).filter((key): key is string => Boolean(key)),
+  })).filter(provider => provider.keys.length > 0);
+  if (!queue.length) throw new Error("কোনো AI প্রোভাইডার কনফিগার করা নেই (Gemini, FreeModel, Token Router, OpenRouter, Groq)।");
   const errors: string[] = [];
-
-  // Iterate through providers in hierarchy
   for (const provider of queue) {
-    // For each provider, iterate through its available keys (especially useful for Gemini)
-    for (const key of provider.keys) {
+    for (const [index, key] of provider.keys.entries()) {
       try {
-        const rawText = await provider.run(key);
-        let processedText = extractJsonBlock(rawText);
-        
+        const rawText = await runTextProvider(provider.name, { key, system: args.system, prompt: args.prompt, json });
+        let processedText = json ? extractJsonBlock(rawText) : rawText.trim();
         // Always try to parse and fix if it's supposed to be JSON
         if (json) {
           try {
@@ -293,39 +157,31 @@ export async function generateTextWithFallback(args: {
         
         if (json) JSON.parse(processedText);
         return { text: processedText, provider: provider.name };
-      } catch (e) {
-        const msg = e instanceof Error ? e.message : String(e);
-        errors.push(`${provider.name} (Key: ${key.slice(0, 6)}...): ${msg}`);
-        // If it's a 429 or other error, try the next key or next provider
-        continue;
+      } catch (error) {
+        // Only include sanitized status errors, never keys or provider response bodies.
+        const message = error instanceof SyntaxError ? "সঠিক JSON পাওয়া যায়নি" : error instanceof Error ? error.message : "সংযোগ ব্যর্থ";
+        errors.push(`${provider.label} #${index + 1}: ${message}`);
       }
     }
   }
-
   throw new Error(`সব AI প্রোভাইডার ব্যর্থ হয়েছে — ${errors.join(" | ")}`);
 }
 
 export async function testAiKey(provider: ProviderName, key: string): Promise<{ success: boolean; message: string }> {
-  const system = "You are a test assistant.";
-  const prompt = "Say 'OK' if you can read this.";
-  
   try {
-    let result: string;
-    if (provider === "gemini") {
-      result = await geminiApi({ key, system, prompt });
-    } else if (provider === "openrouter") {
-      result = await openrouterApi({ key, system, prompt, json: false });
-    } else if (provider === "groq") {
-      result = await groqApi({ key, system, prompt });
-    } else {
-      throw new Error("Unknown provider");
-    }
-    
-    return { success: true, message: `সংযুক্ত হয়েছে: ${result.slice(0, 50)}...` };
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    return { success: false, message: `ব্যর্থ হয়েছে: ${msg}` };
+    await runTextProvider(provider, { key, system: "You are a test assistant.", prompt: "Reply only OK." });
+    return { success: true, message: "সংযোগ সফল" };
+  } catch (error) {
+    return { success: false, message: error instanceof Error ? error.message : "সংযোগ ব্যর্থ" };
   }
+}
+
+export async function testSavedTextAiKey(secretName: TextAiSecretName) {
+  if (!TEXT_AI_SECRET_NAMES.includes(secretName)) throw new Error("অজানা AI কী");
+  const provider = TEXT_AI_PROVIDERS.find(item => (item.secretNames as readonly string[]).includes(secretName));
+  const key = process.env[secretName]?.trim();
+  if (!provider || !key) return { success: false, message: "কী সংরক্ষিত নেই" };
+  return testAiKey(provider.name, key);
 }
 
 export async function testImageAiKey(provider: string, key: string, extra?: string): Promise<{ success: boolean; message: string }> {

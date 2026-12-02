@@ -90,7 +90,6 @@ export async function runGenerate(data: GenerateInputType) {
     system,
     prompt,
     json: true, // Use provider's JSON handling if possible
-    preferred: data.provider as any,
   });
 
   // Manual cleaning of common AI formatting errors before parsing

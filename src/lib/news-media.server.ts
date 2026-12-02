@@ -56,21 +56,13 @@ async function fetchBytes(url: string): Promise<{ bytes: Uint8Array; type: strin
 type GeminiParts = ({ text: string } | { inlineData: { mimeType: string; data: string } })[];
 
 async function geminiEdit(parts: GeminiParts): Promise<Uint8Array | null> {
-  const { fetchSettings } = await import("./cms");
-  const settings = (await fetchSettings().catch(() => ({}))) as Record<string, string>;
-  
-  // Try all 5 Gemini keys from settings
+  // Use the replacement Gemini secrets; never resurrect retired DB keys.
   const keys: string[] = [];
-  for (let i = 1; i <= 5; i++) {
-    const k = settings[`GEMINI_API_KEY_${i}`] || process.env[`GEMINI_API_KEY_${i}`];
+  for (let i = 1; i <= 2; i++) {
+    const k = process.env[`GEMINI_API_KEY_${i}`];
     if (k?.trim()) keys.push(k.trim());
   }
   
-  if (keys.length === 0) {
-    const legacy = settings["GEMINI_API_KEY"] || process.env["GEMINI_API_KEY"];
-    if (legacy) keys.push(...legacy.split(",").map(k => k.trim()).filter(Boolean));
-  }
-
   if (keys.length === 0) return null;
 
   for (const key of keys) {
@@ -92,7 +84,7 @@ async function geminiEdit(parts: GeminiParts): Promise<Uint8Array | null> {
     }
       return null;
     } catch (e) {
-      console.error(`Gemini watermark failed with key ${key.slice(0, 5)}...:`, e);
+      console.error("Gemini watermark request failed");
       continue; // Try next key
     }
   }

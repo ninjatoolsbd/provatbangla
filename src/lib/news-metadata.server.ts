@@ -46,7 +46,7 @@ export async function runGenerateMetadata(input: { title: string; content: strin
 
   let text = "";
   try {
-    ({ text } = await generateTextWithFallback({ system, prompt, json: true, preferred: "gemini" }));
+    ({ text } = await generateTextWithFallback({ system, prompt, json: true }));
   } catch (e) {
     console.error("Metadata AI error:", e);
   }

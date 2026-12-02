@@ -25,7 +25,6 @@ ${categories.map(c => `${c.name} - ${c.slug}`).join('\n')}
     const { text } = await generateTextWithFallback({
       system,
       prompt,
-      preferred: "gemini"
     });
 
     const suggestion = text.trim().toLowerCase();

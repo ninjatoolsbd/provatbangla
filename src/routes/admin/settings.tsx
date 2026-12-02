@@ -9,7 +9,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { fetchSettings, saveSetting } from "@/lib/cms";
 import { useServerFn } from "@tanstack/react-start";
-import { testAiKeyFn } from "@/lib/ai-test.functions";
+import { getTextAiConfigFn, testAiKeyFn, testSavedTextAiKeyFn } from "@/lib/ai-test.functions";
+import { TEXT_AI_PROVIDERS, type TextAiSecretName } from "@/lib/text-ai-config";
 
 
 export const Route = createFileRoute("/admin/settings")({
@@ -39,14 +40,7 @@ const settingFields: { key: string; label: string; textarea?: boolean; section?:
   { key: "youtube_url", label: "ইউটিউব লিংক", section: "site" },
   { key: "twitter_url", label: "এক্স (টুইটার) লিংক", section: "site" },
   
-  // AI Keys Section
-  { key: "GEMINI_API_KEY_1", label: "Google Gemini API Key 1", section: "ai" },
-  { key: "GEMINI_API_KEY_2", label: "Google Gemini API Key 2", section: "ai" },
-  { key: "GEMINI_API_KEY_3", label: "Google Gemini API Key 3", section: "ai" },
-  { key: "GEMINI_API_KEY_4", label: "Google Gemini API Key 4", section: "ai" },
-  { key: "GEMINI_API_KEY_5", label: "Google Gemini API Key 5", section: "ai" },
-  { key: "OPENROUTER_API_KEY", label: "OpenRouter API Key", section: "ai" },
-  { key: "GROQ_API_KEY", label: "Groq API Key", section: "ai" },
+  // Image service settings are independent from encrypted text-AI secrets.
   { key: "CLOUDFLARE_API_TOKEN", label: "Cloudflare API Token (Image)", section: "ai" },
   { key: "CLOUDFLARE_ACCOUNT_ID", label: "Cloudflare Account ID", section: "ai" },
   { key: "POLLINATIONS_API_KEY", label: "Pollinations API Key (Optional)", section: "ai" },
@@ -62,6 +56,26 @@ function SettingsPage() {
   const [testing, setTesting] = useState<Record<string, boolean>>({});
   const [testResults, setTestResults] = useState<Record<string, { success: boolean; message: string } | null>>({});
   const testAiKey = useServerFn(testAiKeyFn);
+  const getTextAiConfig = useServerFn(getTextAiConfigFn);
+  const testSavedKey = useServerFn(testSavedTextAiKeyFn);
+  const textAiConfig = useQuery({
+    queryKey: ["admin", "text-ai-config"],
+    queryFn: () => getTextAiConfig(),
+    enabled: isAdmin,
+  });
+
+  const runSavedTest = async (secretName: TextAiSecretName) => {
+    setTesting(prev => ({ ...prev, [secretName]: true }));
+    setTestResults(prev => ({ ...prev, [secretName]: null }));
+    try {
+      const result = await testSavedKey({ data: { secretName } });
+      setTestResults(prev => ({ ...prev, [secretName]: result }));
+    } catch {
+      setTestResults(prev => ({ ...prev, [secretName]: { success: false, message: "সংযোগ পরীক্ষা করা যায়নি" } }));
+    } finally {
+      setTesting(prev => ({ ...prev, [secretName]: false }));
+    }
+  };
 
 
   useEffect(() => {
@@ -78,6 +92,8 @@ function SettingsPage() {
       void qc.invalidateQueries({ queryKey: ["cms", "site_settings"] });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "সেভ করা যায়নি");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -111,7 +127,7 @@ function SettingsPage() {
           } 
         });
         if (!res.success) allSuccess = false;
-        combinedMessage += (keysToTest.length > 1 ? `[Key ${k.slice(0, 5)}...]: ` : "") + res.message + "\n";
+        combinedMessage += res.message + "\n";
       }
 
       setTestResults(prev => ({ 
@@ -163,12 +179,36 @@ function SettingsPage() {
           ))}
         </div>
 
-        {/* AI API Keys */}
+        <section className="space-y-3 border-t border-border py-4" aria-label="টেক্সট AI">
+          <h2 className="font-display text-base font-bold text-primary">টেক্সট AI</h2>
+          {textAiConfig.isError && <p className="text-sm text-destructive">কী সংরক্ষণের অবস্থা পাওয়া যায়নি</p>}
+          {TEXT_AI_PROVIDERS.map((provider, providerIndex) => (
+            <div key={provider.name} className="space-y-2 border-b border-border pb-3">
+              <h3 className="text-sm font-bold">{providerIndex + 1}. {provider.label}</h3>
+              <p className="break-all text-xs text-muted-foreground">{provider.model}</p>
+              {provider.secretNames.map((secretName, keyIndex) => {
+                const configured = textAiConfig.data?.find(item => item.name === provider.name)?.keys.find(item => item.secretName === secretName)?.configured;
+                const result = testResults[secretName];
+                return (
+                  <div key={secretName} className="space-y-1">
+                    <div className="flex min-h-9 items-center justify-between gap-3">
+                      <span className="text-xs">কী {keyIndex + 1} — {textAiConfig.isPending ? "লোড হচ্ছে…" : configured ? "সংরক্ষিত" : "সংরক্ষিত নেই"}</span>
+                      <Button type="button" variant="ghost" size="sm" aria-label={`${provider.label} কী ${keyIndex + 1} পরীক্ষা`} disabled={!configured || testing[secretName]} onClick={() => void runSavedTest(secretName)}>
+                        {testing[secretName] ? <Loader2 className="h-3 w-3 animate-spin" /> : <Play className="h-3 w-3" />}
+                        পরীক্ষা
+                      </Button>
+                    </div>
+                    {result && <p role="status" className={`text-xs ${result.success ? "text-primary" : "text-destructive"}`}>{result.message}</p>}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </section>
+
+        {/* Image API Keys */}
         <div className="space-y-3 border border-border bg-background p-4">
-          <h2 className="font-display text-base font-bold text-primary">AI API কনফিগারেশন</h2>
-          <p className="text-[11px] text-muted-foreground italic">
-            দ্রষ্টব্য: এই কীগুলি সুরক্ষিতভাবে ডেটাবেসে সংরক্ষিত হবে। ৫টি আলাদা Gemini কী ব্যবহার করতে পারেন।
-          </p>
+          <h2 className="font-display text-base font-bold text-primary">ছবির AI</h2>
           {settingFields.filter(f => f.section === "ai").map((f) => {
             const fieldKey = f.key || "";
             const provider = fieldKey.toLowerCase().includes("gemini") ? "gemini" : (fieldKey.split("_")[0]?.toLowerCase() || "");
@@ -257,7 +297,7 @@ function SettingsPage() {
         <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
           <li>ডেটাবেস ও অথ: নিজস্ব Supabase প্রজেক্ট</li>
           <li>ছবি স্টোরেজ: Cloudflare R2 (প্রক্সি সহ)</li>
-          <li>AI প্রোভাইডার: Gemini → OpenRouter → Groq (ফলব্যাক চেইন); Lovable AI বন্ধ</li>
+          <li>AI প্রোভাইডার: Gemini → FreeModel → Token Router → OpenRouter → Groq; Lovable AI বন্ধ</li>
         </ul>
       </div>
     </div>

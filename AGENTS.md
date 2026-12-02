@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 - Server code that needs privileged DB access uses `adminCloud`/`getAdminCloudClient` from `src/lib/admin-cloud-client.server.ts`, not `supabaseAdmin` — the self-hosted Cloudflare Worker has no SUPABASE_SERVICE_ROLE_KEY env, so `supabaseAdmin` throws there.
 - Daily auto-news schedules call the stable published project URL with one source and one article per request, and check the persisted automation-enabled setting before dispatch; this avoids domain drift and limits per-invocation work.
-- Text generation uses only external-provider queues, and the legacy Lovable gateway adapter fails closed; this enforces the no-Lovable-AI-credit policy across manual and scheduled callers.
+- Text generation uses one fixed external queue defined in `text-ai-config.ts`, reading replacement keys only from server secrets and ignoring legacy provider overrides; this keeps manual and scheduled generation consistent. The legacy Lovable gateway adapter fails closed.
+- Text AI settings expose only configured/not-configured states and admin-only tests of saved secrets, never credential values; this prevents keys from leaking through site settings or diagnostics.
 - Photocard and server watermark renderers share logo alpha cleanup before resizing/compositing so legacy opaque logos cannot add white backing.
 - Public homepage news lists return an empty section on backend failure, and gallery callers catch RPC transport failures; an optional section must never blank the entire homepage.
