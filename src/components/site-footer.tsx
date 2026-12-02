@@ -39,7 +39,7 @@ export function SiteFooter() {
               <p className="mt-3 text-sm leading-relaxed text-ink-muted">
                 সম্পাদক : <span className="text-ink-foreground">ইঞ্জিনিয়ার জাহাঙ্গীর আলম</span>
                 <br />
-                ব্যবস্থাপনা সম্পাদক: ইঞ্জিনিয়ার বুল্বুল বাহার
+                ব্যবস্থাপনা সম্পাদক: ইঞ্জিনিয়ার বুলবুল বাহার
                 <br />
                 প্রকাশনায়: প্রভাতবাংলা মিডিয়া লিমিটেড
               </p>
