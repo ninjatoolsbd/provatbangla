@@ -21,7 +21,7 @@ function base64ToBytes(b64: string) {
 /** আপেক্ষিক অ্যাসেট URL-কে সাইটের অরিজিনসহ পূর্ণ URL বানায়। */
 export async function resolveAssetUrl(url: string): Promise<string> {
   if (!url || url.startsWith("http") || url.startsWith("/api/public/r2/")) return url;
-  let origin = "https://provatbanglanews.com";
+  let origin = "https://provatbangla.com";
   try {
     const { getRequest } = await import("@tanstack/react-start/server");
     const request = getRequest();

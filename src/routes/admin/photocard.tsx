@@ -42,7 +42,7 @@ function PhotocardGenerator() {
   const [dateText, setDateText] = useState(
     new Date().toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" }),
   );
-  const [domain, setDomain] = useState("www.provatbanglanews.com");
+  const [domain, setDomain] = useState("www.provatbangla.com");
   const [facebook, setFacebook] = useState("provatbangla");
   const [accent, setAccent] = useState("#9B0E13");
   const [imgSrc, setImgSrc] = useState<string | null>(null);

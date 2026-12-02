@@ -542,7 +542,7 @@ export async function createPhotocardBlob(input: {
     title: input.title,
     subtitle: "বিস্তারিত কমেন্টে...",
     dateText: new Date().toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" }),
-    domain: "www.provatbanglanews.com",
+    domain: "www.provatbangla.com",
     facebook: "provatbangla",
     accent: "#9B0E13",
     imgSrc,

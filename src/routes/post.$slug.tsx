@@ -50,7 +50,7 @@ type PostSearch = {
   preview?: boolean;
 };
 
-const SITE_URL = "https://provatbanglanews.com";
+const SITE_URL = "https://provatbangla.com";
 
 function absolutePublicUrl(value: string | null, version?: string | null) {
   if (!value) return null;

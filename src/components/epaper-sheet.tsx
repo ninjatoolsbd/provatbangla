@@ -113,7 +113,7 @@ export function EpaperSheet({
           <div className="mt-2 flex flex-wrap justify-between gap-2 border-t border-foreground/40 pt-1 text-xs font-semibold">
             <span>সাপ্তাহিক ই-পেপার</span>
             <span>{date}</span>
-            <span>www.provatbanglanews.com</span>
+            <span>www.provatbangla.com</span>
           </div>
         </header>
       ) : (
