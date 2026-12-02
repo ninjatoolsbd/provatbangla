@@ -47,7 +47,7 @@ function AdvertisementPage() {
             <h2 className="text-2xl font-bold mt-10 text-foreground">বিজ্ঞাপনের জন্য যোগাযোগ করুন</h2>
             <div className="bg-accent/10 p-6 rounded-lg border border-primary/20">
               <p className="font-bold text-primary mb-2">বিজ্ঞাপন বিভাগ:</p>
-              <p>ইমেইল: ads@provatbanglanews.com</p>
+              <p>ইমেইল: ads@provatbangla.com</p>
               <p>ফোন: +৮৮ ০১৭০০-০০০০০০</p>
               <p>হোয়াটসঅ্যাপ: +৮৮ ০১৭০০-০০০০০০</p>
             </div>

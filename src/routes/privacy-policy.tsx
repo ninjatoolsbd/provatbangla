@@ -91,10 +91,10 @@ function PrivacyPolicy() {
             গোপনীয়তা নীতি সংক্রান্ত যেকোনো প্রশ্ন থাকলে আমাদের সাথে যোগাযোগ করুন।
           </p>
           <a
-            href="mailto:privacy@provatbanglanews.com"
+            href="mailto:privacy@provatbangla.com"
             className="mt-4 inline-block font-bold text-primary hover:underline"
           >
-            privacy@provatbanglanews.com
+            privacy@provatbangla.com
           </a>
         </div>
       </main>

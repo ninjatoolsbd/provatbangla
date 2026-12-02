@@ -73,7 +73,7 @@ export function SiteFooter() {
                 </li>
                 <li className="flex gap-2">
                   <Mail className="mt-0.5 size-4 shrink-0 text-primary" />
-                  ইমেইল: news@provatbanglanews.com · info@provatbanglanews.com
+                  ইমেইল: news@provatbangla.com · info@provatbangla.com
                 </li>
               </ul>
             </div>

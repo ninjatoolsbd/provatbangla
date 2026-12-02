@@ -85,10 +85,10 @@ function TermsAndConditions() {
             শর্তাবলি সংক্রান্ত যেকোনো জিজ্ঞাসায় আমাদের সাথে যোগাযোগ করুন।
           </p>
           <a
-            href="mailto:legal@provatbanglanews.com"
+            href="mailto:legal@provatbangla.com"
             className="mt-4 inline-block font-bold text-primary hover:underline"
           >
-            legal@provatbanglanews.com
+            legal@provatbangla.com
           </a>
         </div>
       </main>

@@ -45,7 +45,7 @@ function AboutUsPage() {
             <p>
               আপনার যেকোনো মতামত, অভিযোগ বা খবরের জন্য আমাদের সাথে যোগাযোগ করতে পারেন:
               <br />
-              ইমেইল: info@provatbanglanews.com
+              ইমেইল: info@provatbangla.com
               <br />
               ফোন: ০১৭০০-০০০০০০
             </p>
