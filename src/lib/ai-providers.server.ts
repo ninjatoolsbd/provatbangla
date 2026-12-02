@@ -3,6 +3,10 @@ import { TEXT_AI_PROVIDERS, TEXT_AI_SECRET_NAMES, type ProviderName, type TextAi
 export type { ProviderName } from "./text-ai-config";
 export type TextResult = { text: string; provider: ProviderName };
 
+export function assertTextAiAdmin(isAdmin: boolean | null, error: unknown): void {
+  if (error || !isAdmin) throw new Error("শুধু অ্যাডমিন এই সুবিধা ব্যবহার করতে পারবেন।");
+}
+
 type RequestOptions = { key: string; system: string; prompt: string; json?: boolean };
 
 function extractJsonBlock(raw: string) {
@@ -17,7 +21,7 @@ async function requestJson(url: string, headers: Record<string, string>, body: o
   try {
     response = await fetch(url, {
       method: "POST", headers: { "Content-Type": "application/json", ...headers },
-      body: JSON.stringify(body), signal: AbortSignal.timeout(12000), redirect: "manual",
+      body: JSON.stringify(body), signal: AbortSignal.timeout(60000), redirect: "manual",
     });
   } catch {
     // Never propagate upstream errors: they may contain a URL, header or key.
@@ -149,7 +153,7 @@ export async function generateTextWithFallback(args: {
                 JSON.parse(fixedText);
                 processedText = fixedText;
               } catch (lastE) {
-                console.warn("JSON fix failed, returning raw processed text", lastE);
+                console.warn("AI returned invalid JSON; trying the next configured key");
               }
             }
           }

@@ -108,6 +108,14 @@ describe("user-specified text AI queue", () => {
     expect(JSON.parse(fetchMock.mock.calls[0]?.[1].body).model).toBe("deepseek/deepseek-v4.1-flash-1017-free");
   });
 
+  it("uses the available Groq Qwen model instead of its removed Llama model", async () => {
+    configureExternalKeys("synthetic-groq");
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ choices: [{ message: { content: "বাংলা সংবাদ" } }] }));
+    vi.stubGlobal("fetch", fetchMock);
+    await generateTextWithFallback({ system: "test", prompt: "test" });
+    expect(JSON.parse(fetchMock.mock.calls[0]?.[1].body).model).toBe("qwen/qwen3.8-27b");
+  });
+
   it.each(["OPENROUTER", "GROQ"])("rotates both %s keys on quota failure", async (provider) => {
     vi.stubEnv(`${provider}_API_KEY_1`, "synthetic-first");
     vi.stubEnv(`${provider}_API_KEY_2`, "synthetic-second");
