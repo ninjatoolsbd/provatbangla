@@ -52,7 +52,7 @@ export const listUsers = createServerFn({ method: "POST" })
       displayName:
         nameOf.get(u.id) ||
         (u.user_metadata?.["display_name"] as string | undefined) ||
-        (u.email ?? "").split("@")[0] ??
+        (u.email ?? "").split("@")[0] ||
         "",
       role: roleOf.get(u.id) ?? "user",
       createdAt: u.created_at,
