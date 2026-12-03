@@ -41,6 +41,12 @@ function ProfilePage() {
       });
 
       if (error) throw error;
+      // Bylines read the name from profiles, so keep it in sync.
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({ display_name: displayName.trim() })
+        .eq("id", userId);
+      if (profileError) throw profileError;
       toast.success("প্রোফাইল আপডেট হয়েছে");
     } catch (err: any) {
       toast.error(err.message || "আপডেট করতে সমস্যা হয়েছে");
