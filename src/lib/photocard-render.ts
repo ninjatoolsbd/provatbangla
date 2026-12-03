@@ -176,22 +176,28 @@ export async function renderPhotocard(canvas: HTMLCanvasElement, opts: Photocard
         ctx.fillStyle = "#e5e7eb";
         ctx.fillRect(0, 0, SIZE, SIZE);
       }
-      const barH = 320;
+      // Bar hugs its content so the photo keeps the rest of the card.
+      ctx.font = font(56);
+      const tLines = wrapLines(ctx, title, SIZE - 120, 3);
+      ctx.font = font(30, "400");
+      const sLines = subtitle ? wrapLines(ctx, subtitle, SIZE - 120, 2) : [];
+      const barH = 70 + tLines.length * 70 + (sLines.length ? 14 + sLines.length * 42 : 0) + 104;
       ctx.fillStyle = "rgba(0,0,0,0.82)";
       ctx.fillRect(0, SIZE - barH, SIZE, barH);
       ctx.fillStyle = accent;
       ctx.fillRect(0, SIZE - barH, SIZE, 10);
       ctx.fillStyle = "#ffffff";
       ctx.textAlign = "left";
-      ctx.font = font(54);
-      let y = SIZE - barH + 90;
-      for (const line of wrapLines(ctx, title, SIZE - 120, 3)) {
-        ctx.fillText(line, 60, y);
-        y += 68;
-      }
+      ctx.font = font(56);
+      let y = SIZE - barH + 82;
+      for (const line of tLines) { ctx.fillText(line, 60, y); y += 70; }
+      ctx.font = font(30, "400");
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      y += 4;
+      for (const line of sLines) { ctx.fillText(line, 60, y); y += 42; }
       ctx.font = font(26, "500");
       ctx.fillStyle = "rgba(255,255,255,0.8)";
-      ctx.fillText(`${domain}  •  ${dateText}`, 60, SIZE - 40);
+      ctx.fillText(`${domain}  •  ${dateText}`, 60, SIZE - 44);
     }
 
     if (template === "overlay") {
@@ -206,24 +212,25 @@ export async function renderPhotocard(canvas: HTMLCanvasElement, opts: Photocard
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, SIZE, SIZE);
 
-      ctx.fillStyle = accent;
-      ctx.fillRect(60, SIZE - 430, 120, 8);
-      ctx.fillStyle = "#ffffff";
+      // Text stacks upward from the footer, so there is no gap above the footer.
       ctx.textAlign = "left";
       ctx.font = font(56);
-      let y = SIZE - 350;
-      for (const line of wrapLines(ctx, title, SIZE - 120, 3)) {
-        ctx.fillText(line, 60, y);
-        y += 70;
-      }
-      ctx.font = font(28, "400");
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      for (const line of wrapLines(ctx, subtitle, SIZE - 140, 2)) {
-        ctx.fillText(line, 60, y);
-        y += 40;
-      }
+      const tLines = wrapLines(ctx, title, SIZE - 120, 3);
+      ctx.font = font(30, "400");
+      const sLines = subtitle ? wrapLines(ctx, subtitle, SIZE - 140, 2) : [];
+      let y = SIZE - 120 - sLines.length * 42 - (sLines.length ? 16 : 0) - (tLines.length - 1) * 70;
+      ctx.fillStyle = accent;
+      ctx.fillRect(60, y - 82, 120, 8);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = font(56);
+      for (const line of tLines) { ctx.fillText(line, 60, y); y += 70; }
+      ctx.font = font(30, "400");
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      y += sLines.length ? 0 : 0;
+      for (const line of sLines) { ctx.fillText(line, 60, y - 14); y += 42; }
       ctx.font = font(26, "600");
-      ctx.fillText(`${domain}  •  ${dateText}`, 60, SIZE - 50);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(`${domain}  •  ${dateText}`, 60, SIZE - 44);
     }
 
     if (template === "split") {
@@ -322,7 +329,12 @@ export async function renderPhotocard(canvas: HTMLCanvasElement, opts: Photocard
     if (template === "prothomalo") {
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, SIZE, SIZE);
-      const imgH = 600;
+      ctx.font = font(60, "700");
+      const tLines = wrapLines(ctx, title, SIZE - 120, 3);
+      ctx.font = font(30, "400");
+      const sLines = subtitle ? wrapLines(ctx, subtitle, SIZE - 120, 2) : [];
+      const panelH = 90 + tLines.length * 74 + (sLines.length ? 10 + sLines.length * 42 : 0) + 130;
+      const imgH = Math.max(520, SIZE - panelH);
       photoOrBlank(0, 0, SIZE, imgH);
       // ছবির নিচে পাতলা লাল লাইন
       ctx.fillStyle = "#ED1C24";
@@ -340,16 +352,12 @@ export async function renderPhotocard(canvas: HTMLCanvasElement, opts: Photocard
       // শিরোনাম
       ctx.fillStyle = "#111111";
       ctx.font = font(60, "700");
-      let y = imgH + 115;
-      for (const line of wrapLines(ctx, title, SIZE - 120, 3)) {
-        ctx.fillText(line, 60, y);
-        y += 74;
-      }
+      let y = imgH + 108;
+      for (const line of tLines) { ctx.fillText(line, 60, y); y += 74; }
       ctx.font = font(30, "400");
       ctx.fillStyle = "#4b5563";
-      for (const line of wrapLines(ctx, subtitle, SIZE - 120, 1)) {
-        ctx.fillText(line, 60, Math.min(y + 4, SIZE - 120));
-      }
+      y += 2;
+      for (const line of sLines) { ctx.fillText(line, 60, y); y += 42; }
       // ফুটার
       ctx.fillStyle = "#e5e7eb";
       ctx.fillRect(60, SIZE - 96, SIZE - 120, 2);
@@ -410,7 +418,13 @@ export async function renderPhotocard(canvas: HTMLCanvasElement, opts: Photocard
     if (template === "breaking") {
       ctx.fillStyle = "#0a0a0a";
       ctx.fillRect(0, 0, SIZE, SIZE);
-      photoOrBlank(0, 140, SIZE, 520);
+      ctx.font = font(56, "700");
+      const bLines = wrapLines(ctx, title, SIZE - 120, 3);
+      ctx.font = font(30, "400");
+      const bSub = subtitle ? wrapLines(ctx, subtitle, SIZE - 120, 2) : [];
+      const panelH = 80 + bLines.length * 70 + (bSub.length ? 10 + bSub.length * 42 : 0) + 110;
+      const divY = Math.max(600, SIZE - panelH);
+      photoOrBlank(0, 140, SIZE, divY - 140);
       // উপরের ব্যানার
       ctx.fillStyle = "#ED1C24";
       ctx.fillRect(0, 0, SIZE, 140);
@@ -434,19 +448,18 @@ export async function renderPhotocard(canvas: HTMLCanvasElement, opts: Photocard
       ctx.fillText(dateText, SIZE - 40, 88);
       // হলুদ রেখা
       ctx.fillStyle = "#FFD400";
-      ctx.fillRect(0, 660, SIZE, 10);
-      // শিরোনাম
+      ctx.fillRect(0, divY, SIZE, 10);
       ctx.textAlign = "left";
       ctx.fillStyle = "#ffffff";
       ctx.font = font(56, "700");
-      let y = 760;
-      for (const line of wrapLines(ctx, title, SIZE - 120, 3)) {
-        ctx.fillText(line, 60, y);
-        y += 70;
-      }
+      let y = divY + 90;
+      for (const line of bLines) { ctx.fillText(line, 60, y); y += 70; }
+      ctx.font = font(30, "400");
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      for (const line of bSub) { ctx.fillText(line, 60, y - 4); y += 42; }
       ctx.fillStyle = "rgba(255,255,255,0.7)";
       ctx.font = font(26, "500");
-      ctx.fillText(domain, 60, SIZE - 40);
+      ctx.fillText(domain, 60, SIZE - 44);
     }
 
     // উদ্ধৃতি কার্ড — বক্তব্য/মন্তব্যের জন্য
@@ -477,8 +490,11 @@ export async function renderPhotocard(canvas: HTMLCanvasElement, opts: Photocard
       // উদ্ধৃতি
       ctx.fillStyle = "#ffffff";
       ctx.font = font(58, "700");
-      let y = 540;
-      for (const line of wrapLines(ctx, title, SIZE - 140, 4)) {
+      const qLines = wrapLines(ctx, title, SIZE - 140, 4);
+      const qH = qLines.length * 76 + 40 + 40;
+      const zoneTop = 500, zoneBottom = SIZE - 110;
+      let y = Math.max(zoneTop + 50, zoneBottom - 40 - qH + 50); // anchored above footer, no dead space
+      for (const line of qLines) {
         ctx.fillText(line, 70, y);
         y += 76;
       }
@@ -489,7 +505,7 @@ export async function renderPhotocard(canvas: HTMLCanvasElement, opts: Photocard
       ctx.fillText(`— ${subtitle}`, 70, y + 36, SIZE - 140);
       ctx.fillStyle = "rgba(255,255,255,0.6)";
       ctx.font = font(26, "500");
-      ctx.fillText(`${dateText}  •  ${domain}`, 70, SIZE - 50);
+      ctx.fillText(`${dateText}  •  ${domain}`, 70, SIZE - 44);
     }
 
     if (logo && template !== "split") {
