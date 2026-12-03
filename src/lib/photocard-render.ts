@@ -239,7 +239,7 @@ export async function renderPhotocard(canvas: HTMLCanvasElement, opts: Photocard
       ctx.fillText(dateText, SIZE / 2, 58);
 
       // সাদা ফ্রেম + লাল-কালো গ্রেডিয়েন্ট ভেতরের বর্ডার
-      const fx = 40, fy = 86, fw = SIZE - 80, fh = 570;
+      const fx = 40, fy = 86, fw = SIZE - 80, fh = 550;
       const rr = (x: number, y: number, w: number, h: number, r: number) => {
         ctx.beginPath();
         ctx.roundRect(x, y, w, h, r);
@@ -264,41 +264,46 @@ export async function renderPhotocard(canvas: HTMLCanvasElement, opts: Photocard
       }
       ctx.restore();
 
-      // স্বচ্ছ লোগো, কোনো ব্যাকগ্রাউন্ড বক্স নয়
-      const bw = 340, bh = 130;
-      const bx = (SIZE - bw) / 2, by = fy + fh - 60;
+      // Fixed vertical grid: frame 86–636, logo 656–746, text block 756–972, footer 978–1040.
+      const logoTop = fy + fh + 20, logoH = 90, logoMaxW = 320;
       if (logo) {
-        const s = Math.min((bw - 30) / logo.width, (bh - 20) / logo.height);
+        const s = Math.min(logoMaxW / logo.width, logoH / logo.height);
         const lw2 = logo.width * s, lh2 = logo.height * s;
-        ctx.drawImage(logo, bx + (bw - lw2) / 2, by + (bh - lh2) / 2, lw2, lh2);
+        // Transparent logo (no box); a soft light glow keeps dark lettering readable on green.
+        ctx.save();
+        ctx.shadowColor = "rgba(255,255,255,0.95)";
+        ctx.shadowBlur = 18;
+        ctx.drawImage(logo, (SIZE - lw2) / 2, logoTop + (logoH - lh2) / 2, lw2, lh2);
+        ctx.shadowBlur = 8;
+        ctx.drawImage(logo, (SIZE - lw2) / 2, logoTop + (logoH - lh2) / 2, lw2, lh2);
+        ctx.restore();
       }
 
-      // শিরোনাম
+      ctx.font = font(52);
+      const titleLines = wrapLines(ctx, title, SIZE - 140, 2);
+      const lineH = 64, gap = 28, pillH = 60;
+      const zoneTop = logoTop + logoH + 10, zoneBottom = SIZE - 102 - 20;
+      const blockH = titleLines.length * lineH + gap + pillH;
+      const start = zoneTop + Math.max(0, (zoneBottom - zoneTop - blockH) / 2);
       ctx.fillStyle = "#ffffff";
-      ctx.font = font(54);
-      let y = by + bh + 80;
-      for (const line of wrapLines(ctx, title, SIZE - 120, 2)) {
-        ctx.fillText(line, SIZE / 2, y);
-        y += 68;
-      }
+      titleLines.forEach((line, i) => ctx.fillText(line, SIZE / 2, start + 48 + i * lineH));
 
-      // হলুদ পিল
       ctx.font = font(30, "600");
       const pill = subtitle || "বিস্তারিত কমেন্টে...";
-      const tw = Math.min(ctx.measureText(pill).width + 60, SIZE - 160);
-      const pyy = Math.min(y - 10, SIZE - 170);
+      const tw = Math.min(ctx.measureText(pill).width + 64, SIZE - 160);
+      const pyy = start + titleLines.length * lineH + gap;
       ctx.fillStyle = "#F7941D";
-      rr((SIZE - tw) / 2, pyy, tw, 62, 12);
+      rr((SIZE - tw) / 2, pyy, tw, pillH, 12);
       ctx.fill();
       ctx.fillStyle = "#ffffff";
-      ctx.fillText(pill, SIZE / 2, pyy + 42, tw - 30);
+      ctx.fillText(pill, SIZE / 2, pyy + 41, tw - 32);
 
       // লাল ফুটার বার
       ctx.fillStyle = "#ED1C24";
-      ctx.fillRect(40, SIZE - 88, SIZE - 80, 62);
+      ctx.fillRect(40, SIZE - 102, SIZE - 80, 62);
       ctx.fillStyle = "#ffffff";
       ctx.font = font(28, "500");
-      ctx.fillText(domain, SIZE / 2, SIZE - 47);
+      ctx.fillText(domain, SIZE / 2, SIZE - 61);
     }
 
     const rrect = (x: number, y: number, w: number, h: number, r: number) => {
