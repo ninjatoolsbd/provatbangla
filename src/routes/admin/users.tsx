@@ -109,6 +109,10 @@ function UsersPage() {
           className="grid gap-3 md:grid-cols-5"
           onSubmit={(e) => {
             e.preventDefault();
+            if (!displayName.trim()) {
+              toast.error("লেখকের নাম বাংলায় দিন");
+              return;
+            }
             if (!email.trim() || password.length < 6) {
               toast.error("সঠিক ইমেইল ও অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন");
               return;
@@ -117,7 +121,8 @@ function UsersPage() {
           }}
         >
           <Input
-            placeholder="নাম"
+            placeholder="নাম (বাংলায়, সংবাদে দেখাবে)"
+            required
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
           />

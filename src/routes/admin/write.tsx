@@ -1,3 +1,4 @@
+import { bylineName } from "@/lib/byline";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -158,7 +159,7 @@ function WritePage() {
     const currentUserId = auth.userId;
     if (currentUserId) {
       setAuthorId(currentUserId);
-      setAuthorName(String(auth.displayName || (auth.email ? auth.email.split("@")[0] : "অজানা")));
+      setAuthorName(bylineName(auth.displayName, auth.email));
     }
   }, [editingId, auth.userId, auth.displayName, auth.email]);
 
@@ -183,13 +184,13 @@ function WritePage() {
     setSeoDesc("");
     const currentUserId = auth.userId;
     setAuthorId(currentUserId || "");
-    setAuthorName(String(auth.displayName || (auth.email ? auth.email.split("@")[0] : "অজানা")));
+    setAuthorName(bylineName(auth.displayName, auth.email));
   }
 
   const saveMutation = useMutation({
     mutationFn: async (status: "draft" | "published") => {
       const selectedAuthorId = authorId || auth.userId || null;
-      const selectedAuthorName = String(authorName || auth.displayName || (auth.email ? auth.email.split("@")[0] : "অজানা"));
+      const selectedAuthorName = authorName.trim() || bylineName(auth.displayName, auth.email);
       const payload = {
         title,
         
@@ -510,7 +511,7 @@ function WritePage() {
                   onValueChange={(value) => {
                     const selected = authorsQuery.data?.find((a) => a.id === value);
                     setAuthorId(value);
-                    setAuthorName(selected?.display_name || selected?.email || "অজানা");
+                    setAuthorName(bylineName(selected?.display_name, selected?.email));
                   }}
                   disabled={authorsQuery.isLoading}
                 >

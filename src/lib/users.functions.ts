@@ -63,7 +63,7 @@ export const createUserAccount = createServerFn({ method: "POST" })
       .object({
         email: z.string().email(),
         password: z.string().min(6),
-        displayName: z.string().default(""),
+        displayName: z.string().trim().min(1, "লেখকের নাম বাংলায় দিন"),
         role: roleSchema.default("editor"),
       })
       .parse(input),
@@ -77,7 +77,7 @@ export const createUserAccount = createServerFn({ method: "POST" })
       email: data.email,
       password: data.password,
       email_confirm: true,
-      user_metadata: { display_name: data.displayName || data.email.split("@")[0] },
+      user_metadata: { display_name: data.displayName },
     });
     if (error) throw new Error(error.message);
     const userId = created.user?.id;
