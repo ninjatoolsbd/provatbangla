@@ -9,7 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { fetchSettings } from "@/lib/cms";
 import logoAsset from "@/lib/logo";
-import { DEFAULT_TEMPLATE, SIZE, TEMPLATES, renderPhotocard, type TemplateId } from "@/lib/photocard-render";
+import { rotateTemplate } from "@/lib/photocard-choice";
+import { SIZE, TEMPLATES, renderPhotocard, type TemplateId } from "@/lib/photocard-render";
 
 const meta = (t: string, d: string) => ({
   meta: [
@@ -36,7 +37,7 @@ function PhotocardGenerator() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const settings = useQuery({ queryKey: ["cms", "settings"], queryFn: fetchSettings });
   const watermarkLogoUrl = settings.data?.["watermark_logo_url"] || logoAsset.url;
-  const [template, setTemplate] = useState<TemplateId>(DEFAULT_TEMPLATE);
+  const [template, setTemplate] = useState<TemplateId>(() => rotateTemplate("general", null));
   const [title, setTitle] = useState("সন্ধ্যার সংবাদ");
   const [subtitle, setSubtitle] = useState("আজকের গুরুত্বপূর্ণ সব খবর, এক নজরে দেখে নিন।");
   const [dateText, setDateText] = useState(

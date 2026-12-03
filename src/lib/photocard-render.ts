@@ -555,13 +555,15 @@ export async function createPhotocardBlob(input: {
   title: string;
   imageUrl?: string | null;
   watermarkLogoUrl: string;
+  template?: TemplateId;
+  subtitle?: string | undefined;
 }): Promise<Blob> {
   const imgSrc = input.imageUrl ? await toDataUrl(input.imageUrl) : null;
   const canvas = document.createElement("canvas");
   await renderPhotocard(canvas, {
-    template: DEFAULT_TEMPLATE,
+    template: input.template ?? DEFAULT_TEMPLATE,
     title: input.title,
-    subtitle: "বিস্তারিত কমেন্টে...",
+    subtitle: input.subtitle ?? "বিস্তারিত কমেন্টে...",
     dateText: new Date().toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" }),
     domain: "www.provatbangla.com",
     facebook: "provatbangla",

@@ -31,7 +31,10 @@ import { fetchAllPostsForAdmin, slugify } from "@/lib/posts";
 import { RichTextEditor } from "@/components/rich-text-editor";
 import { fetchSettings } from "@/lib/cms";
 import logoAsset from "@/lib/logo";
-import { createPhotocardBlob, downloadPhotocardBlob } from "@/lib/photocard-render";
+import { createPhotocardBlob, downloadPhotocardBlob, type TemplateId } from "@/lib/photocard-render";
+import { guessStoryKind, rotateTemplate } from "@/lib/photocard-choice";
+import { classifyPhotocardStory } from "@/lib/photocard.functions";
+import { useServerFn } from "@tanstack/react-start";
 
 export const Route = createFileRoute("/admin/write")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -82,6 +85,7 @@ function WritePage() {
   const [autoGenAttempted, setAutoGenAttempted] = useState(false);
   const [authorId, setAuthorId] = useState<string>("");
   const [authorName, setAuthorName] = useState<string>("");
+  const classifyStory = useServerFn(classifyPhotocardStory);
   const [shareInfo, setShareInfo] = useState<{ url: string; title: string; image: string | null } | null>(null);
   const [copied, setCopied] = useState(false);
   const [cardBlob, setCardBlob] = useState<Blob | null>(null);
@@ -111,11 +115,21 @@ function WritePage() {
     let objectUrl: string | null = null;
     setCardBlob(null);
     setCardPreview(null);
-    createPhotocardBlob({
-      title: shareInfo.title,
-      imageUrl: shareInfo.image,
-      watermarkLogoUrl: siteSettings.data?.["watermark_logo_url"] || logoAsset.url,
-    })
+    // No fixed template: AI checks the story kind, then designs rotate within that kind.
+    classifyStory({ data: { title: shareInfo.title, excerpt: stripHtml(content).slice(0, 600) } })
+      .catch(() => ({ kind: guessStoryKind(shareInfo.title) }))
+      .then(({ kind }) => {
+        const last = (typeof window !== "undefined" ? window.localStorage.getItem("photocard:last") : null) as TemplateId | null;
+        const template = rotateTemplate(kind, last);
+        window.localStorage.setItem("photocard:last", template);
+        return createPhotocardBlob({
+          title: shareInfo.title,
+          imageUrl: shareInfo.image,
+          watermarkLogoUrl: siteSettings.data?.["watermark_logo_url"] || logoAsset.url,
+          template,
+          subtitle: kind === "quote" ? "প্রভাতবাংলা" : undefined,
+        });
+      })
       .then((blob) => {
         if (cancelled) return;
         objectUrl = URL.createObjectURL(blob);

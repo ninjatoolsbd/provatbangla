@@ -14,3 +14,4 @@
 - Text AI settings expose only configured/not-configured states and admin-only tests of saved secrets, never credential values; this prevents keys from leaking through site settings or diagnostics.
 - Photocard and server watermark renderers share logo alpha cleanup before resizing/compositing so legacy opaque logos cannot add white backing.
 - Public homepage news lists return an empty section on backend failure, and gallery callers catch RPC transport failures; an optional section must never blank the entire homepage.
+- Photocards have no fixed default: AI classifies the story (quote/breaking/general, keyword fallback) and templates rotate within that kind without repeating; keeps cards relevant and varied.
