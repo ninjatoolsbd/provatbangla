@@ -33,6 +33,9 @@ export const listUsers = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
 
     const { data: roles } = await supabaseAdmin.from("user_roles").select("user_id, role");
+    // Bylines use profiles.display_name, so the list shows that name first.
+    const { data: profiles } = await supabaseAdmin.from("profiles").select("id, display_name");
+    const nameOf = new Map((profiles ?? []).map((p) => [p.id as string, (p.display_name as string | null) ?? ""]));
     const roleOf = new Map<string, ManagedUser["role"]>();
     for (const r of roles ?? []) {
       const current = roleOf.get(r.user_id as string);
@@ -47,7 +50,8 @@ export const listUsers = createServerFn({ method: "POST" })
       id: u.id,
       email: u.email ?? "",
       displayName:
-        (u.user_metadata?.["display_name"] as string | undefined) ??
+        nameOf.get(u.id) ||
+        (u.user_metadata?.["display_name"] as string | undefined) ||
         (u.email ?? "").split("@")[0] ??
         "",
       role: roleOf.get(u.id) ?? "user",
