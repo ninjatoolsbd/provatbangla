@@ -15,6 +15,7 @@ function stripHtml(html: string) {
 }
 
 export const Route = createFileRoute("/rss.xml")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       GET: async ({ request }) => {

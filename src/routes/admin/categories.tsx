@@ -6,6 +6,7 @@ import { fetchAllPostsForAdmin } from "@/lib/posts";
 import { useCategories } from "@/lib/cms";
 
 export const Route = createFileRoute("/admin/categories")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "ক্যাটাগরি — প্রভাতবাংলা অ্যাডমিন" },

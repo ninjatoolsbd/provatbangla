@@ -76,6 +76,7 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => {
     return {
     meta: [
@@ -84,6 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "robots", content: "index, follow" },
       { name: "googlebot", content: "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" },
       { name: "bingbot", content: "index, follow" },
+      { name: "google-site-verification", content: "bTVG90U6ffiCr5Db3WSwTEHmZFVhsHll9L_CXBeWPrI" },
       { name: "theme-color", content: "#ED1C24" },
       { title: "প্রভাতবাংলা — সর্বশেষ সংবাদ" },
       {
@@ -98,6 +100,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "bn_BD" },
+      { property: "og:site_name", content: "প্রভাতবাংলা" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [

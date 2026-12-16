@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canonicalLinks, pageSeoMeta } from "@/lib/seo";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { VideoStrip } from "@/components/home-widgets";
@@ -6,8 +7,10 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { getHomeSectionPosts } from "@/lib/public-posts.functions";
 
 export const Route = createFileRoute("/live-tv/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
+      ...pageSeoMeta("/live-tv"),
       { title: "লাইভ টিভি ও ভিডিও — প্রভাতবাংলা" },
       { name: "description", content: "প্রভাতবাংলায় দেখুন বাংলাদেশের জনপ্রিয় টেলিভিশন চ্যানেলের সরাসরি সম্প্রচার ও নির্বাচিত ভিডিও সংবাদ।" },
       { property: "og:title", content: "লাইভ টিভি ও ভিডিও — প্রভাতবাংলা" },
@@ -15,6 +18,7 @@ export const Route = createFileRoute("/live-tv/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: canonicalLinks("/live-tv"),
   }),
   component: LiveTVPage,
 });

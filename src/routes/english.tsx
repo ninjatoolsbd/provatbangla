@@ -1,19 +1,23 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { canonicalLinks, pageSeoMeta } from "@/lib/seo";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Globe, Languages, Zap } from "lucide-react";
 
 export const Route = createFileRoute('/english')({
+  staticData: { sitemap: true },
   component: EnglishRedirectPage,
   head: () => ({
     meta: [
+      ...pageSeoMeta("/english"),
       { property: "og:title", content: "English News — Provat Bangla" },
       { property: "og:description", content: "Latest news from Bangladesh and around the world in English." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { title: "English News — Provat Bangla" },
       { name: "description", content: "Latest news from Bangladesh and around the world in English." }
-    ]
+    ],
+    links: canonicalLinks("/english"),
   })
 });
 

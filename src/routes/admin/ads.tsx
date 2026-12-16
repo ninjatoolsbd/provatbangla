@@ -15,6 +15,7 @@ const meta = (t: string, d: string) => ({
 });
 
 export const Route = createFileRoute("/admin/ads")({
+  staticData: { sitemap: false },
   head: () => meta("বিজ্ঞাপন — প্রভাতবাংলা অ্যাডমিন", "সাইটের বিজ্ঞাপন ব্যানার ব্যবস্থাপনা।"),
   component: () => (
     <ResourceManager

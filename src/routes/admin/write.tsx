@@ -37,6 +37,7 @@ import { classifyPhotocardStory } from "@/lib/photocard.functions";
 import { useServerFn } from "@tanstack/react-start";
 
 export const Route = createFileRoute("/admin/write")({
+  staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>) => ({
     id: typeof search['id'] === "string" ? (search['id'] as string) : undefined,
   }),

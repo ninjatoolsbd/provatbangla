@@ -1,10 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { canonicalLinks, pageSeoMeta } from "@/lib/seo";
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 
 export const Route = createFileRoute('/about-us')({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
+      ...pageSeoMeta("/about-us"),
       { property: "og:title", content: "আমাদের সম্পর্কে | প্রভাতবাংলা" },
       { property: "og:description", content: "প্রভাতবাংলা সম্পর্কে বিস্তারিত জানুন।" },
       { property: "og:type", content: "website" },
@@ -12,6 +15,7 @@ export const Route = createFileRoute('/about-us')({
       { title: 'আমাদের সম্পর্কে | প্রভাতবাংলা' },
       { name: 'description', content: 'প্রভাতবাংলা সম্পর্কে বিস্তারিত জানুন।' },
     ],
+    links: canonicalLinks("/about-us"),
   }),
   component: AboutUsPage,
 });

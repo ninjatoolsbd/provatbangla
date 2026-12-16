@@ -1,12 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canonicalLinks, pageSeoMeta } from "@/lib/seo";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MapPin, Phone, Mail, Clock, Users, Send } from "lucide-react";
 
 export const Route = createFileRoute("/contact")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
+      ...pageSeoMeta("/contact"),
       { property: "og:description", content: "প্রভাতবাংলার সংবাদ ও বিজ্ঞাপন সংক্রান্ত যোগাযোগের তথ্য।" },
       { name: "twitter:card", content: "summary" },
       { title: "যোগাযোগ — প্রভাতবাংলা" },
@@ -17,6 +20,7 @@ export const Route = createFileRoute("/contact")({
       { property: "og:title", content: "যোগাযোগ — প্রভাতবাংলা" },
       { property: "og:type", content: "website" },
     ],
+    links: canonicalLinks("/contact"),
   }),
   component: ContactPage,
 });

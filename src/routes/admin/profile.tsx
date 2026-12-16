@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Loader2, Save, User } from "lucide-react";
 
 export const Route = createFileRoute("/admin/profile")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { name: "description", content: "প্রভাতবাংলা অ্যাকাউন্টের প্রোফাইল ও নাম পরিচালনা করুন।" },

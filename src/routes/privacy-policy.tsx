@@ -1,12 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canonicalLinks, pageSeoMeta } from "@/lib/seo";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Shield, Eye, Lock, Cookie, UserX, Server } from "lucide-react";
 
 export const Route = createFileRoute("/privacy-policy")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
+      ...pageSeoMeta("/privacy-policy"),
       { property: "og:description", content: "প্রভাতবাংলায় আপনার তথ্য সংগ্রহ, ব্যবহার ও সংরক্ষণের নীতি।" },
       { name: "twitter:card", content: "summary" },
       { title: "গোপনীয়তা নীতি — প্রভাতবাংলা" },
@@ -17,6 +20,7 @@ export const Route = createFileRoute("/privacy-policy")({
       { property: "og:title", content: "গোপনীয়তা নীতি — প্রভাতবাংলা" },
       { property: "og:type", content: "website" },
     ],
+    links: canonicalLinks("/privacy-policy"),
   }),
   component: PrivacyPolicy,
 });

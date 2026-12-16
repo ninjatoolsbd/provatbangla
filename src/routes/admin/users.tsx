@@ -23,6 +23,7 @@ import {
 import { banglaDateTime } from "@/lib/posts";
 
 export const Route = createFileRoute("/admin/users")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "ইউজার ও অথর — প্রভাতবাংলা অ্যাডমিন" },

@@ -4,12 +4,15 @@ const { createClient } = vi.hoisted(() => ({ createClient: vi.fn() }));
 
 vi.mock("@/lib/supabase-public", () => ({ createPublicServerClient: createClient }));
 vi.mock("@tanstack/react-start", () => ({
-  createServerFn: () => ({
-    inputValidator: (validate: (input: unknown) => unknown) => ({
+  createServerFn: () => {
+    type Validate = ((input: unknown) => unknown) | { parse: (input: unknown) => unknown };
+    const withValidator = (validate: Validate) => ({
       handler: (handler: (input: { data: unknown }) => unknown) =>
-        (input: { data: unknown }) => handler({ data: validate(input.data) }),
-    }),
-  }),
+        (input: { data: unknown }) =>
+          handler({ data: typeof validate === "function" ? validate(input.data) : validate.parse(input.data) }),
+    });
+    return { inputValidator: withValidator, validator: withValidator };
+  },
 }));
 
 import { getHomeSectionPosts } from "./public-posts.functions";

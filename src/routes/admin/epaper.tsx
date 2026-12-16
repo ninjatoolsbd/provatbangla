@@ -15,6 +15,7 @@ import {
 } from "@/components/epaper-sheet";
 
 export const Route = createFileRoute("/admin/epaper")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "ই-পেপার জেনারেটর — প্রভাতবাংলা অ্যাডমিন" },

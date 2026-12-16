@@ -25,6 +25,7 @@ const meta = (t: string, d: string) => ({
 });
 
 export const Route = createFileRoute("/admin/photocard")({
+  staticData: { sitemap: false },
   head: () =>
     meta(
       "ফটোকার্ড জেনারেটর — প্রভাতবাংলা অ্যাডমিন",

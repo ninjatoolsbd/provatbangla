@@ -15,6 +15,7 @@ const meta = (t: string, d: string) => ({
 });
 
 export const Route = createFileRoute("/admin/breaking")({
+  staticData: { sitemap: false },
   head: () => meta("ব্রেকিং নিউজ — প্রভাতবাংলা অ্যাডমিন", "হোমপেজের ব্রেকিং টিকারের হেডলাইন ব্যবস্থাপনা।"),
   component: () => (
     <ResourceManager

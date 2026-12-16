@@ -8,6 +8,7 @@ import { deleteRow, listRows, updateRow, type Row } from "@/lib/cms";
 import { banglaDateTime } from "@/lib/posts";
 
 export const Route = createFileRoute("/admin/comments")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "মন্তব্য — প্রভাতবাংলা অ্যাডমিন" },

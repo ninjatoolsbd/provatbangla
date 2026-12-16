@@ -15,3 +15,6 @@
 - Photocard and server watermark renderers share logo alpha cleanup before resizing/compositing so legacy opaque logos cannot add white backing.
 - Public homepage news lists return an empty section on backend failure, and gallery callers catch RPC transport failures; an optional section must never blank the entire homepage.
 - Photocards have no fixed default: AI classifies the story (quote/breaking/general, keyword fallback) and templates rotate within that kind without repeating; keeps cards relevant and varied.
+- Every route sets `staticData.sitemap` (true/false, `"exclude-subtree"` on `/admin`); `/sitemap.xml` derives static pages from the router and adds categories plus all published posts, paginated; a new route without a decision fails typecheck so nothing private leaks in.
+- Public pages build canonical, og:url, the default share image and JSON-LD through `src/lib/seo.ts`; one helper keeps every page self-referencing the public domain.
+- Route `validateSearch` must return no key for a default value (e.g. no `preview: false`); a defaulted key redirects the canonical URL to a query-string variant.

@@ -18,6 +18,7 @@ import { fetchAllPostsForAdmin, fetchPostCounts, banglaDateTime } from "@/lib/po
 import { countRows, listRows } from "@/lib/cms";
 
 export const Route = createFileRoute("/admin/")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "ওভারভিউ — প্রভাতবাংলা অ্যাডমিন" },

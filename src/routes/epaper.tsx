@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { canonicalLinks, pageSeoMeta } from "@/lib/seo";
 import { Printer, Newspaper } from "lucide-react";
 import { z } from "zod";
 
@@ -8,11 +9,13 @@ import { EpaperSheet, bnDate, buildEpaperPages } from "@/components/epaper-sheet
 import { editionLabel, loadEpaper } from "@/lib/epaper-data";
 
 export const Route = createFileRoute("/epaper")({
+  staticData: { sitemap: true },
   validateSearch: z.object({ id: z.string().optional() }),
   loaderDeps: ({ search }) => ({ id: search.id }),
   loader: ({ deps }) => loadEpaper(deps.id),
   head: () => ({
     meta: [
+      ...pageSeoMeta("/epaper"),
       { title: "ই-পেপার — প্রভাতবাংলা" },
       { name: "description", content: "প্রভাতবাংলা সাপ্তাহিক ই-পেপার — সপ্তাহের সেরা খবর সংবাদপত্রের মতো করে পড়ুন ও PDF নামান।" },
       { property: "og:title", content: "ই-পেপার — প্রভাতবাংলা" },
@@ -20,6 +23,7 @@ export const Route = createFileRoute("/epaper")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: canonicalLinks("/epaper"),
   }),
   component: EPaperPage,
 });

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createPublicServerClient } from "@/lib/supabase-public";
 
 export const Route = createFileRoute("/api/public/related-posts")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       GET: async ({ request }) => {

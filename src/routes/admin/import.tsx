@@ -10,6 +10,7 @@ import { collectCategories, guessCategory, parseWxr, type WpPost } from "@/lib/w
 import { importWpPosts } from "@/lib/wp-import.functions";
 
 export const Route = createFileRoute("/admin/import")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "সংবাদ আমদানি — প্রভাতবাংলা অ্যাডমিন" },

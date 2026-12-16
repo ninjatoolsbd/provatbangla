@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { canonicalLinks, pageSeoMeta } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -11,6 +12,7 @@ import logoAsset from "@/lib/logo";
 import { summarize } from "@/lib/post-utils";
 
 export const Route = createFileRoute('/magazine')({
+  staticData: { sitemap: true },
   component: MagazinePage,
   loader: async () => {
     const { data: posts } = await supabase
@@ -23,13 +25,15 @@ export const Route = createFileRoute('/magazine')({
   },
   head: () => ({
     meta: [
+      ...pageSeoMeta("/magazine"),
       { property: "og:title", content: "ম্যাগাজিন — প্রভাতবাংলা" },
       { property: "og:description", content: "প্রভাতবাংলা ম্যাগাজিনের সংবাদ ও প্রতিবেদন পড়ুন।" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { title: "ম্যাগাজিন — প্রভাতবাংলা" },
       { name: "description", content: "প্রভাতবাংলা ম্যাগাজিন - বইয়ের মতো উল্টে পড়ার এক অনন্য অভিজ্ঞতা।" }
-    ]
+    ],
+    links: canonicalLinks("/magazine"),
   })
 });
 

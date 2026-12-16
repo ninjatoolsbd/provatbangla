@@ -92,9 +92,9 @@ export function HomeTopStories({ posts }: { posts: Post[] }) {
       >
         <div className="px-4 pt-3 pb-2 sm:px-5 sm:pt-4 sm:pb-3">
           <span className="text-sm font-bold text-primary">প্রধান সংবাদ</span>
-          <h1 className="mt-1 font-display text-[22px] leading-[1.3] font-bold text-slate-900 group-hover:text-primary sm:text-[28px] lg:text-[32px]">
+          <h2 className="mt-1 font-display text-[22px] leading-[1.3] font-bold text-slate-900 group-hover:text-primary sm:text-[28px] lg:text-[32px]">
             {lead.title}
-          </h1>
+          </h2>
           <time
             dateTime={lead.published_at ?? lead.created_at}
             className="mt-1.5 block text-xs text-slate-600 sm:text-sm"

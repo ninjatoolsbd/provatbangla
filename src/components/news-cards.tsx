@@ -221,10 +221,10 @@ export function Meta({ article }: { article: Article | Post }) {
   );
 }
 
-export function SectionHeading({ title, slug }: { title: string; slug?: string }) {
+export function SectionHeading({ title, slug, as: Tag = "h2" }: { title: string; slug?: string; as?: "h1" | "h2" }) {
   return (
     <div className="mb-4 flex items-center justify-between border-b-2 border-primary pb-1">
-      <h2 className="font-display text-[20px] font-bold text-primary">{title}</h2>
+      <Tag className="font-display text-[20px] font-bold text-primary">{title}</Tag>
       {slug && (
         <Link
           to="/category/$slug"

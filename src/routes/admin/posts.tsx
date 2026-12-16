@@ -35,6 +35,7 @@ function needsRelevantImage(url: string | null | undefined) {
 }
 
 export const Route = createFileRoute("/admin/posts")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "সব নিউজ — প্রভাতবাংলা অ্যাডমিন" },

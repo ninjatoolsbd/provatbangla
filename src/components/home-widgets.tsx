@@ -367,7 +367,7 @@ export function LatestPopularTabs({
       </ul>
       <div className="border-t border-border p-2 text-center">
         <Link to="/category/$slug" params={{ slug: "bangladesh" }} className="text-xs font-bold text-primary">
-          আরও পড়ুন →
+          বাংলাদেশের আরও খবর পড়ুন →
         </Link>
       </div>
     </div>
@@ -380,7 +380,7 @@ export function DistrictSearch() {
     <div className="border border-border bg-card p-3">
       <h3 className="mb-3 font-display text-[16px] font-bold">আপনার এলাকার খবর</h3>
       <div className="space-y-2">
-        <select className="w-full border border-border bg-background px-2 py-2 text-sm">
+        <select aria-label="বিভাগ নির্বাচন করুন" className="w-full border border-border bg-background px-2 py-2 text-sm">
           <option>বিভাগ</option>
           {["ঢাকা", "চট্টগ্রাম", "রাজশাহী", "খুলনা", "সিলেট", "বরিশাল", "রংপুর", "ময়মনসিংহ"].map(
             (d) => (
@@ -388,7 +388,7 @@ export function DistrictSearch() {
             ),
           )}
         </select>
-        <select className="w-full border border-border bg-background px-2 py-2 text-sm">
+        <select aria-label="জেলা নির্বাচন করুন" className="w-full border border-border bg-background px-2 py-2 text-sm">
           <option>জেলা</option>
           <option>ঢাকা</option>
           <option>গাজীপুর</option>

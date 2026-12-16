@@ -19,6 +19,7 @@ import { categories } from "@/lib/news-data";
 import logoAsset from "@/lib/logo";
 
 export const Route = createFileRoute("/admin/automation")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "অটো নিউজ — প্রভাতবাংলা অ্যাডমিন" },

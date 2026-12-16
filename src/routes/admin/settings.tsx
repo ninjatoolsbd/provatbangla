@@ -14,6 +14,7 @@ import { TEXT_AI_PROVIDERS, type TextAiSecretName } from "@/lib/text-ai-config";
 
 
 export const Route = createFileRoute("/admin/settings")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "সেটিংস — প্রভাতবাংলা অ্যাডমিন" },

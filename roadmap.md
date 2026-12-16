@@ -15,4 +15,7 @@
 - [x] Validate the collection and deliver the files without credentials or production mutations.
 - [x] Inspect daily auto-news schedules and recent collection results.
 - [x] Point daily calls at the stable published project URL and honor the automation-enabled setting before dispatch.
-- [x] Verify a successful bounded source collection after publishing the current code; one source and one article created and published successfully on the public site, with database and browser readback confirmed.
+- [x] Verify a successful bounded source collection after publishing the current code; one source and one article created and published successfully on the public site, with database and browser readback confirmed.- [x] Fix the failing SEO findings: /sitemap.xml (static pages, categories, all published posts) referenced from robots.txt; canonical + og:url + default 1200x630 share image on every public page; NewsArticle on article pages and Organization/WebSite on the homepage; h1 on homepage and category pages; descriptive link text and labelled district selects; article URLs no longer 307-redirect to ?preview=false. Verified against the dev server. Sample /news/$id pages got canonical/og:url but no NewsArticle data (placeholder text) — asked the user whether to hide them from Google.
+- [x] Add the user's Google Search Console verification meta tag to the site head (present on every page in preview).
+- [ ] Publish so the verification tag, sitemap and SEO changes reach provatbangla.com; then the user verifies in Search Console and submits the sitemap.
+- [ ] `src/lib/public-posts.functions.test.ts` (3 tests) fails inside the framework RPC shim even with the new category function removed; cause not found, unrelated to the SEO change.

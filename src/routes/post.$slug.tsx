@@ -16,6 +16,7 @@ import { getRelatedPosts } from "@/lib/related-posts.functions";
 import { Reveal } from "@/components/reveal";
 import { cn } from "@/lib/utils";
 import { summarize } from "@/lib/post-utils";
+import { jsonLdScript, newsArticleLd, SITE_URL } from "@/lib/seo";
 import { toast } from "sonner";
 
 
@@ -51,7 +52,6 @@ type PostSearch = {
   preview?: boolean;
 };
 
-const SITE_URL = "https://provatbangla.com";
 
 function absolutePublicUrl(value: string | null, version?: string | null) {
   if (!value) return null;
@@ -72,10 +72,11 @@ function socialImageType(value: string) {
 }
 
 export const Route = createFileRoute("/post/$slug")({
+  staticData: { sitemap: true },
   validateSearch: (search: Record<string, unknown>): PostSearch => {
-    return {
-      preview: search['preview'] === "true" || search['preview'] === true,
-    };
+    // Only keep ?preview when it is on: a default "preview=false" would redirect
+    // every article away from its canonical address.
+    return search['preview'] === "true" || search['preview'] === true ? { preview: true } : {};
   },
   loaderDeps: ({ search: { preview } }) => ({ preview }),
   loader: async ({ params, deps: { preview } }) => {
@@ -131,9 +132,21 @@ export const Route = createFileRoute("/post/$slug")({
             ]
           : []),
       ],
-      links: [
-        { rel: "canonical", href: canonical }
-      ]
+      links: [{ rel: "canonical", href: canonical }],
+      scripts: [
+        jsonLdScript(
+          newsArticleLd({
+            url: canonical,
+            headline: p.title,
+            description: desc,
+            image: socialImage,
+            datePublished: p.published_at || p.created_at,
+            dateModified: p.updated_at || p.published_at || p.created_at,
+            author: p.author_name,
+            section: categoryName(p.category),
+          }),
+        ),
+      ],
     };
   },
   component: PostPage,

@@ -8,6 +8,7 @@ import { deleteRow, insertRow, listRows, type Row, db } from "@/lib/cms";
 import { uploadMedia } from "@/lib/media.functions";
 
 export const Route = createFileRoute("/admin/media")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "মিডিয়া লাইব্রেরি — প্রভাতবাংলা অ্যাডমিন" },

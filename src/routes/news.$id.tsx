@@ -7,9 +7,11 @@ import { SiteFooter } from "@/components/site-footer";
 import { AdBanner } from "@/components/ad-banner";
 import { GridCard, Meta, SectionHeading } from "@/components/news-cards";
 import { categoryName, getArticle, related } from "@/lib/news-data";
+import { canonicalLinks, pageUrl } from "@/lib/seo";
 import { summarize } from "@/lib/post-utils";
 
 export const Route = createFileRoute("/news/$id")({
+  staticData: { sitemap: false },
   loader: ({ params }) => {
     const article = getArticle(Number(params.id));
     if (!article) throw notFound();
@@ -35,12 +37,14 @@ export const Route = createFileRoute("/news/$id")({
         { property: "og:title", content: article.title },
         { property: "og:description", content: article.excerpt.slice(0, 155) },
         { property: "og:type", content: "article" },
+        { property: "og:url", content: pageUrl(`/news/${article.id}`) },
         { name: "twitter:card", content: "summary_large_image" },
         ...(article.image.startsWith("https://") ? [
           { property: "og:image", content: article.image },
           { name: "twitter:image", content: article.image },
         ] : []),
       ],
+      links: canonicalLinks(`/news/${article.id}`),
     };
   },
   component: NewsPage,

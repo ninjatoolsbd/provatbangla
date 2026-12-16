@@ -1,12 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canonicalLinks, pageSeoMeta } from "@/lib/seo";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Scale, ShieldCheck, FileText, Gavel, UserCheck } from "lucide-react";
 
 export const Route = createFileRoute("/terms-and-conditions")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
+      ...pageSeoMeta("/terms-and-conditions"),
       { property: "og:description", content: "প্রভাতবাংলার ব্যবহারের শর্তাবলি এবং নিয়মকানুন।" },
       { name: "twitter:card", content: "summary" },
       { title: "ব্যবহারের শর্তাবলি — প্রভাতবাংলা" },
@@ -17,6 +20,7 @@ export const Route = createFileRoute("/terms-and-conditions")({
       { property: "og:title", content: "ব্যবহারের শর্তাবলি — প্রভাতবাংলা" },
       { property: "og:type", content: "website" },
     ],
+    links: canonicalLinks("/terms-and-conditions"),
   }),
   component: TermsAndConditions,
 });

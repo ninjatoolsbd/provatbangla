@@ -6,6 +6,7 @@ import { createFileRoute } from "@tanstack/react-router";
  * ড্রাই-রান (কিছু সেভ হবে না, শুধু প্রিভিউ): &dry=1
  */
 export const Route = createFileRoute("/api/public/cron-sync")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       GET: async ({ request }) => {

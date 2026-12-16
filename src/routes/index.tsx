@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canonicalLinks, jsonLdScript, pageSeoMeta, PUBLISHER_LD, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { Suspense } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
@@ -14,8 +15,10 @@ import { HomeSection } from "@/components/home-section";
 import { BottomWidgets } from "@/components/bottom-widgets";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
+      ...pageSeoMeta("/"),
       { title: "প্রভাতবাংলা — সর্বশেষ বাংলা সংবাদ, জাতীয় ও আন্তর্জাতিক খবর" },
       {
         name: "description",
@@ -32,6 +35,18 @@ export const Route = createFileRoute("/")({
       { property: "og:site_name", content: "প্রভাতবাংলা" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@ProvatBangla" },
+    ],
+    links: canonicalLinks("/"),
+    scripts: [
+      jsonLdScript({ "@context": "https://schema.org", ...PUBLISHER_LD }),
+      jsonLdScript({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: SITE_NAME,
+        url: `${SITE_URL}/`,
+        inLanguage: "bn",
+        publisher: PUBLISHER_LD,
+      }),
     ],
   }),
   component: Home,
@@ -113,6 +128,7 @@ function Home() {
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader />
       <main className="mx-auto max-w-[1360px] px-3 py-4 sm:px-4">
+        <h1 className="sr-only">প্রভাতবাংলা — সর্বশেষ বাংলা সংবাদ ও খবর</h1>
         <HomeTopStories posts={topStories} />
 
         <Suspense fallback={<SectionSkeleton />}>

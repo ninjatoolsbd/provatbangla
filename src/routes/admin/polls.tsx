@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { db, deleteRow, insertRow, listRows, updateRow, type Row } from "@/lib/cms";
 
 export const Route = createFileRoute("/admin/polls")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "জরিপ — প্রভাতবাংলা অ্যাডমিন" },
