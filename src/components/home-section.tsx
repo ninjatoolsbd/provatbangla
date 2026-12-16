@@ -4,22 +4,27 @@ import { useServerFn } from "@tanstack/react-start";
 import { GridCard, LeadCard, ThumbRow } from "@/components/news-cards";
 import { BarHeading } from "@/components/home-widgets";
 import { Reveal } from "@/components/reveal";
+import { HOME_STORY_COUNT } from "@/components/latest-posts";
+import type { Post } from "@/lib/posts";
 import { getHomeSectionPosts } from "@/lib/public-posts.functions";
 
 interface HomeSectionProps {
   title: string;
   slug: string;
+  excludePosts?: Pick<Post, "id">[];
   layout?: "national" | "politics" | "economy" | "grid";
 }
 
-export function HomeSection({ title, slug, layout = "grid" }: HomeSectionProps) {
+export function HomeSection({ title, slug, layout = "grid", excludePosts }: HomeSectionProps) {
   const fetchPosts = useServerFn(getHomeSectionPosts);
-  
+  const limit = layout === "grid" ? 4 : 8;
+  const fetchLimit = limit + (excludePosts ? HOME_STORY_COUNT : 0);
+
   const { data: posts } = useSuspenseQuery({
-    queryKey: ["home-section", slug],
+    queryKey: ["home-section", slug, fetchLimit],
     queryFn: async () => {
       try {
-        const res = await fetchPosts({ data: { category: slug, limit: layout === "grid" ? 4 : 8 } });
+        const res = await fetchPosts({ data: { category: slug, limit: fetchLimit } });
         return res ?? [];
       } catch (e) {
         console.error("home-section fetch failed", slug, e);
@@ -28,10 +33,15 @@ export function HomeSection({ title, slug, layout = "grid" }: HomeSectionProps) 
     },
   });
 
-  if (!posts || (posts as any[]).length === 0) return null;
+  const excludedIds = new Set(excludePosts?.map(({ id }) => id));
+  const visiblePosts = posts
+    .filter((post) => post !== null)
+    .filter((post) => !excludedIds.has(post.id))
+    .slice(0, limit);
+  if (visiblePosts.length === 0) return null;
 
   // Map DB post to Article-like shape for existing components
-  const mappedPosts = (posts as any[]).map((p: any) => ({
+  const mappedPosts = visiblePosts.map((p) => ({
     id: p.id,
     title: p.title,
     slug: p.slug,

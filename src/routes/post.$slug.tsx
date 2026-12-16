@@ -1,3 +1,4 @@
+import { BarHeading } from "@/components/home-widgets";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
@@ -243,7 +244,7 @@ function PostPage() {
               </h1>
               
               <div className="mt-4 flex flex-wrap items-center justify-between border-y border-slate-100 py-3 mb-5">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-slate-600">
                   <div className="flex items-center gap-1.5">
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100">
                       <User className="h-4 w-4 text-slate-400" />
@@ -301,7 +302,7 @@ function PostPage() {
                   <NewsImage
                     src={post.image_url}
                     alt={post.title}
-                    className="aspect-[16/9] w-full object-cover"
+                    className="max-h-[340px] w-full object-contain"
                     loading="eager"
                   />
                   {(post as any).image_caption && (
@@ -312,15 +313,15 @@ function PostPage() {
                 </div>
               )}
 
-              <div className="post-content mb-8 space-y-5 text-justify text-[14px] leading-[1.85] text-black md:text-[17px] md:leading-[1.9]">
+              <div className="post-content mb-8 max-w-[74ch] space-y-5 text-start text-[17px] leading-[1.8] text-foreground md:text-[18px]">
                 {post.content.includes('<') && post.content.includes('>') ? (
                   <div 
                     dangerouslySetInnerHTML={{ __html: post.content }} 
-                    className="prose prose-slate max-w-none dark:prose-invert prose-p:leading-[1.85] prose-p:text-black prose-p:text-[14px] md:prose-p:text-[17px] prose-p:mb-5 prose-headings:font-display prose-headings:font-bold prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-img:rounded-md"
+                    className="prose prose-slate max-w-none dark:prose-invert prose-p:leading-[1.8] prose-p:text-foreground prose-p:text-[17px] md:prose-p:text-[18px] prose-p:mb-5 prose-headings:font-display prose-headings:font-bold prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-img:rounded-md"
                   />
                 ) : (
                   paragraphs(post.content).map((p, i) => (
-                    <p key={i} className="text-[14px] leading-[1.85] text-black md:text-[17px] md:leading-[1.9]">{p}</p>
+                    <p key={i}>{p}</p>
                   ))
                 )}
               </div>
@@ -355,13 +356,7 @@ function PostPage() {
             <div className="space-y-6">
               {/* Latest in category list style */}
               <div className="border border-slate-200 bg-white p-3">
-                 <div className="relative mb-4 flex h-[32px] items-center border-y-[3px] border-black bg-white">
-                  <div className="h-[18px] w-[18px] bg-black" />
-                  <h3 className="ml-2 font-display text-[16px] font-bold text-black leading-none">
-                    সর্বশেষ - {categoryName(post.category)}
-                  </h3>
-                  <div className="ml-auto h-[18px] w-2.5 bg-black" />
-                </div>
+                <BarHeading title={`সর্বশেষ - ${categoryName(post.category)}`} />
                 <div className="space-y-0">
                   {latestPosts.slice(0, 5).map((p) => (
                     <Link key={p.id} to="/post/$slug" params={{ slug: p.slug || "" }} className="group flex items-start gap-2 border-b border-dotted border-slate-200 py-3 last:border-0">
@@ -379,13 +374,7 @@ function PostPage() {
 
               {/* Most Read style */}
               <div className="border border-slate-200 bg-white p-3">
-                 <div className="relative mb-4 flex h-[32px] items-center border-y-[3px] border-black bg-white">
-                  <div className="h-[18px] w-[18px] bg-black" />
-                  <h3 className="ml-2 font-display text-[16px] font-bold text-black leading-none">
-                    সর্বোচ্চ পঠিত - {categoryName(post.category)}
-                  </h3>
-                  <div className="ml-auto h-[18px] w-2.5 bg-black" />
-                </div>
+                <BarHeading title={`সর্বোচ্চ পঠিত - ${categoryName(post.category)}`} />
                 {popularPosts[0] && (
                   <Link to="/post/$slug" params={{ slug: popularPosts[0].slug || "" }} className="group block mb-4">
                     <NewsImage src={popularPosts[0].image_url || ""} alt={popularPosts[0].title} className="aspect-video w-full object-cover mb-2" />
@@ -408,9 +397,7 @@ function PostPage() {
 
               {/* Selected for you style (Red Header) */}
               <div>
-                <div className="mb-4 bg-[#b20000] py-2 px-3 text-center text-[18px] font-bold text-white shadow-sm">
-                  আপনার জন্য নির্বাচিত
-                </div>
+                <BarHeading title="আপনার জন্য নির্বাচিত" />
                 <div className="grid grid-cols-2 gap-2">
                   {relatedPosts.slice(0, 10).map((p: any) => (
                     <Link key={p.id} to="/post/$slug" params={{ slug: p.slug || "" }} className="group relative aspect-[4/3] overflow-hidden">

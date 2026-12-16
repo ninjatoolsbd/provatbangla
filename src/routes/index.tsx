@@ -5,15 +5,13 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { EpaperSection } from "@/components/epaper-section";
-import { BreakingTicker } from "@/components/breaking-ticker";
-import { LatestPosts } from "@/components/latest-posts";
-import { PhotoGallery, VideoStrip, VideoGallery } from "@/components/home-widgets";
+import { HOME_STORY_COUNT, HomeTopStories } from "@/components/latest-posts";
+import { PhotoGallery, VideoGallery } from "@/components/home-widgets";
 import { getHomeSectionPosts } from "@/lib/public-posts.functions";
 import { DivisionMap } from "@/components/division-map";
 import { AdBanner } from "@/components/ad-banner";
 import { HomeSection } from "@/components/home-section";
 import { BottomWidgets } from "@/components/bottom-widgets";
-import { MoreNewsSection } from "@/components/more-news-section";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -58,6 +56,17 @@ function SectionSkeleton() {
 }
 
 function Home() {
+  const { data: topStories } = useSuspenseQuery({
+    queryKey: ["home-top-stories"],
+    queryFn: async () => {
+      try {
+        const posts = await getHomeSectionPosts({ data: { limit: HOME_STORY_COUNT } });
+        return posts.filter((post) => post !== null);
+      } catch {
+        return [];
+      }
+    },
+  });
   const { data: photoPosts = [] } = useSuspenseQuery({
     queryKey: ["home-photo-gallery"],
     queryFn: async () => {
@@ -103,21 +112,24 @@ function Home() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader />
-      <BreakingTicker />
-
       <main className="mx-auto max-w-[1360px] px-3 py-4 sm:px-4">
-        {/* HERO Section using LatestPosts or similar logic - currently LatestPosts covers published items */}
-        <LatestPosts />
+        <HomeTopStories posts={topStories} />
 
-        <div className="my-10">
+        <Suspense fallback={<SectionSkeleton />}>
+          <HomeSection
+            title="বাংলাদেশ"
+            slug="bangladesh"
+            layout="national"
+            excludePosts={topStories}
+          />
+        </Suspense>
+
+        <div className="my-6 sm:my-10">
           <AdBanner index={0} className="h-28 rounded-xl" />
         </div>
 
-
-
         {/* Home Sections populated from DB — each streams in on its own */}
         {[
-          { title: "বাংলাদেশ", slug: "bangladesh", layout: "national" as const },
           { title: "আন্তর্জাতিক", slug: "antorjatik", layout: "national" as const },
           { title: "রাজনীতি", slug: "politics", layout: "politics" as const },
           
