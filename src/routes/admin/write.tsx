@@ -117,8 +117,8 @@ function WritePage() {
     setCardPreview(null);
     // No fixed template: AI checks the story kind, then designs rotate within that kind.
     classifyStory({ data: { title: shareInfo.title, excerpt: stripHtml(content).slice(0, 600) } })
-      .catch(() => ({ kind: guessStoryKind(shareInfo.title) }))
-      .then(({ kind }) => {
+      .catch(() => ({ kind: guessStoryKind(shareInfo.title), speaker: null }))
+      .then(({ kind, speaker }) => {
         const last = (typeof window !== "undefined" ? window.localStorage.getItem("photocard:last") : null) as TemplateId | null;
         const template = rotateTemplate(kind, last);
         window.localStorage.setItem("photocard:last", template);
@@ -127,7 +127,7 @@ function WritePage() {
           imageUrl: shareInfo.image,
           watermarkLogoUrl: siteSettings.data?.["watermark_logo_url"] || logoAsset.url,
           template,
-          subtitle: kind === "quote" ? "প্রভাতবাংলা" : undefined,
+          subtitle: kind === "quote" ? speaker || "" : undefined,
         });
       })
       .then((blob) => {

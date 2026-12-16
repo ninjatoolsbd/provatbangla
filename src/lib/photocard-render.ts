@@ -500,9 +500,11 @@ export async function renderPhotocard(canvas: HTMLCanvasElement, opts: Photocard
       }
       ctx.fillStyle = "#ED1C24";
       ctx.fillRect(70, y - 20, 90, 6);
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      ctx.font = font(32, "600");
-      ctx.fillText(`— ${subtitle}`, 70, y + 36, SIZE - 140);
+      if (subtitle.trim()) {
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.font = font(32, "600");
+        ctx.fillText(`— ${subtitle}`, 70, y + 36, SIZE - 140);
+      }
       ctx.fillStyle = "rgba(255,255,255,0.6)";
       ctx.font = font(26, "500");
       ctx.fillText(`${dateText}  •  ${domain}`, 70, SIZE - 44);
