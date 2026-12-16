@@ -86,3 +86,48 @@ export const getHomeSectionPosts = createServerFn({ method: "GET" })
       return [];
     }
   });
+
+const CATEGORY_PAGE_SIZE = 20;
+
+export const getCategoryPostsPage = createServerFn({ method: "GET" })
+  .validator(
+    z.object({
+      category: z.string().min(1),
+      cursor: z.object({
+        publishedAt: z.string().datetime({ offset: true }).nullable(),
+        id: z.string().uuid(),
+      }).nullable(),
+    }),
+  )
+  .handler(async ({ data: { category, cursor } }) => {
+    const client = createPublicServerClient();
+    let query = client
+      .from("posts")
+      .select("id, title, slug, image_url, published_at, created_at")
+      .eq("status", "published")
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("id", { ascending: false })
+      .limit(CATEGORY_PAGE_SIZE + 1);
+
+    if (category !== "sorboshesh") query = query.eq("category", category);
+
+    if (cursor?.publishedAt) {
+      query = query.or(
+        `published_at.lt.${cursor.publishedAt},and(published_at.eq.${cursor.publishedAt},id.lt.${cursor.id}),published_at.is.null`,
+      );
+    } else if (cursor) {
+      query = query.is("published_at", null).lt("id", cursor.id);
+    }
+
+    const { data, error } = await query;
+    if (error) throw error;
+
+    const posts = data.slice(0, CATEGORY_PAGE_SIZE);
+    const last = posts.at(-1);
+    return {
+      posts,
+      nextCursor: data.length > CATEGORY_PAGE_SIZE && last
+        ? { publishedAt: last.published_at, id: last.id }
+        : null,
+    };
+  });

@@ -1,25 +1,31 @@
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { NewsImage } from "@/components/news-cards";
 import { BarHeading } from "@/components/home-widgets";
-import { Reveal } from "@/components/reveal";
-import { banglaDateTime, fetchPublishedPosts, type Post } from "@/lib/posts";
+import { Button } from "@/components/ui/button";
+import { banglaDateTime, type Post } from "@/lib/posts";
 import { summarize } from "@/lib/post-utils";
+import { getCategoryPostsPage } from "@/lib/public-posts.functions";
 
 export const HOME_STORY_COUNT = 6;
 
 export function LatestPosts({ category }: { category: string }) {
-  const { data = [] } = useQuery({
-    queryKey: ["sorboshesh-hero-posts", category],
-    queryFn: () => fetchPublishedPosts(20, category),
-  });
-  if (data.length === 0) return null;
+  const { data, isPending, isError, isFetching, hasNextPage, fetchNextPage, refetch } =
+    useInfiniteQuery({
+      queryKey: ["category-posts", category],
+      initialPageParam: null as { publishedAt: string | null; id: string } | null,
+      queryFn: ({ pageParam }) => getCategoryPostsPage({ data: { category, cursor: pageParam } }),
+      getNextPageParam: (page) => page.nextCursor,
+    });
+  const posts = data?.pages.flatMap((page) => page.posts) ?? [];
+
+  if (isPending) return <p role="status">খবর লোড হচ্ছে…</p>;
 
   return (
-    <div className="mb-10 grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-      {data.map((p, i) => (
-        <Reveal key={p.id} delay={i * 50}>
-          <article className="group">
+    <>
+      <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+        {posts.map((p) => (
+          <article key={p.id} className="group">
             {p.image_url && (
               <Link
                 to="/post/$slug"
@@ -41,12 +47,34 @@ export function LatestPosts({ category }: { category: string }) {
                   {p.title}
                 </h3>
               </Link>
-              <p className="mt-1 text-xs text-muted-foreground">{banglaDateTime(p.published_at)}</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {banglaDateTime(p.published_at ?? p.created_at)}
+              </p>
             </div>
           </article>
-        </Reveal>
-      ))}
-    </div>
+        ))}
+      </div>
+      <div className="mt-8 text-center" aria-live="polite">
+        {isError && <p className="mb-3 text-sm text-muted-foreground">খবর লোড করা যায়নি।</p>}
+        {hasNextPage || isError ? (
+          <Button
+            disabled={isFetching}
+            onClick={() => {
+              if (hasNextPage) void fetchNextPage({ cancelRefetch: false });
+              else void refetch();
+            }}
+          >
+            {isFetching ? "লোড হচ্ছে…" : isError ? "আবার চেষ্টা করুন" : "আরও খবর দেখুন"}
+          </Button>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {posts.length
+              ? "সব প্রকাশিত খবর দেখানো হয়েছে।"
+              : "এই বিভাগে এখনো কোনো খবর প্রকাশিত হয়নি।"}
+          </p>
+        )}
+      </div>
+    </>
   );
 }
 
