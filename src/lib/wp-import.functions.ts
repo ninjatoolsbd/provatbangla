@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireCloudAuth } from "@/lib/cloud-auth.middleware";
+import { bylineName } from "@/lib/byline";
 
 const itemSchema = z.object({
   title: z.string().min(1),
@@ -98,7 +99,7 @@ export const importWpPosts = createServerFn({ method: "POST" })
           seo_description: item.excerpt.slice(0, 155),
           status: item.status,
           author_id: context.userId,
-          author_name: item.authorName,
+          author_name: bylineName(item.authorName),
           published_at:
             item.status === "published"
               ? (item.publishedAt ?? new Date().toISOString())

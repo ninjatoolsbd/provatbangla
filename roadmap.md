@@ -19,5 +19,5 @@
 - [x] Add the user's Google Search Console verification meta tag to the site head (present on every page in preview).
 - [ ] Publish so the verification tag, sitemap and SEO changes reach provatbangla.com; then the user verifies in Search Console and submits the sitemap.
 - [ ] `src/lib/public-posts.functions.test.ts` (3 tests) fails inside the framework RPC shim even with the new category function removed; cause not found, unrelated to the SEO change.
-- [x] Sample /news/$id pages stay as they are (user chose not to hide them from Google); the structured-data finding stays open for those pages only.
+- [x] Correct 576 legacy login/source bylines to the real Bangla author names or প্রভাতবাংলা ডেস্ক, trim four remaining names, prevent bare Latin handles in future imports, and verify the public article plus RSS. Sample /news/$id pages keep their visible content and now carry complete NewsArticle data.
 - [ ] Publish was requested at 16:40 UTC on 2026-12-16; about seven minutes later provatbangla.com still served the old version (no verification tag, /sitemap.xml 404). Re-check the live site before telling the user to verify in Search Console.

@@ -39,6 +39,7 @@ export type Article = {
   author: string;
   location: string;
   time: string;
+  publishedAt: string;
   image: string;
 };
 
@@ -59,6 +60,7 @@ const raw: Array<Omit<Article, "body" | "image" | "excerpt"> & { excerpt?: strin
     author: "ড. আশরাফ আলী",
     location: "ঢাকা",
     time: "১০ আগস্ট ২০২৬",
+    publishedAt: "2026-08-10T06:00:00+06:00",
     excerpt: "তথ্যপ্রযুক্তির এই যুগে বস্তুনিষ্ঠ সাংবাদিকতা বজায় রাখাই বড় চ্যালেঞ্জ।"
   },
   {
@@ -69,6 +71,7 @@ const raw: Array<Omit<Article, "body" | "image" | "excerpt"> & { excerpt?: strin
     author: "ফারজানা হক",
     location: "রাজশাহী",
     time: "০৯ আগস্ট ২০২৬",
+    publishedAt: "2026-08-09T06:00:00+06:00",
     excerpt: "কৃষকদের নায্য মূল্য নিশ্চিত করতে না পারলে টেকসই উন্নয়ন সম্ভব নয়।"
   },
   {
@@ -79,6 +82,7 @@ const raw: Array<Omit<Article, "body" | "image" | "excerpt"> & { excerpt?: strin
     author: "তানভীর আহমেদ",
     location: "ঢাকা",
     time: "০৮ আগস্ট ২০২৬",
+    publishedAt: "2026-08-08T06:00:00+06:00",
     excerpt: "দেশের ফ্রিল্যান্সারদের দক্ষতা বাড়াতে সরকারি ও বেসরকারি উদ্যোগ জরুরি।"
   },
   {
@@ -88,6 +92,7 @@ const raw: Array<Omit<Article, "body" | "image" | "excerpt"> & { excerpt?: strin
     author: "নিজস্ব প্রতিবেদক",
     location: "গাজীপুর",
     time: "১০ আগস্ট ২০২৬",
+    publishedAt: "2026-08-10T06:00:00+06:00",
     excerpt: "গাজীপুরের একটি পোশাক কারখানায় অগ্নিকাণ্ডে ব্যাপক ক্ষয়ক্ষতির খবর পাওয়া গেছে।"
   },
   {
@@ -97,6 +102,7 @@ const raw: Array<Omit<Article, "body" | "image" | "excerpt"> & { excerpt?: strin
     author: "বিনোদন ডেস্ক",
     location: "ঢাকা",
     time: "০৯ আগস্ট ২০২৬",
+    publishedAt: "2026-08-09T06:00:00+06:00",
     excerpt: "ঢালিউডের জনপ্রিয় নায়কের নতুন ছবির ট্রেলার মুক্তি পেল আজ।"
   },
   {
@@ -106,6 +112,7 @@ const raw: Array<Omit<Article, "body" | "image" | "excerpt"> & { excerpt?: strin
     author: "ফটোগ্রাফার সুজন",
     location: "সিলেট",
     time: "১০ আগস্ট ২০২৬",
+    publishedAt: "2026-08-10T06:00:00+06:00",
     excerpt: "সিলেটের হাওর অঞ্চলে বর্ষার মনোরম দৃশ্য ফ্রেমবন্দি করা হয়েছে।"
   },
   {
@@ -115,6 +122,7 @@ const raw: Array<Omit<Article, "body" | "image" | "excerpt"> & { excerpt?: strin
     author: "নিউজ ডেস্ক",
     location: "ঢাকা",
     time: "১০ আগস্ট ২০২৬",
+    publishedAt: "2026-08-10T06:00:00+06:00",
     excerpt: "আজকের টকশোতে দেশের শীর্ষ রাজনৈতিক বিশ্লেষকরা অংশ নিয়েছেন।"
   },
   {
@@ -124,6 +132,7 @@ const raw: Array<Omit<Article, "body" | "image" | "excerpt"> & { excerpt?: strin
     author: "নিউজ ডেস্ক",
     location: "ঢাকা",
     time: "০৯ আগস্ট ২০২৬",
+    publishedAt: "2026-08-09T06:00:00+06:00",
     excerpt: "তথ্যপ্রযুক্তি খাতের উন্নয়ন নিয়ে বিশেষ আলোচনা।"
   },
   {
@@ -133,6 +142,7 @@ const raw: Array<Omit<Article, "body" | "image" | "excerpt"> & { excerpt?: strin
     author: "বিনোদন ডেস্ক",
     location: "এফডিসি",
     time: "০৮ আগস্ট ২০২৬",
+    publishedAt: "2026-08-08T06:00:00+06:00",
     excerpt: "জনপ্রিয় জুটির নতুন সিনেমার মহরত অনুষ্ঠিত।"
   }
 ];

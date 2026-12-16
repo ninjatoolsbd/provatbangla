@@ -53,9 +53,9 @@ export function newsArticleLd(a: {
     ...(a.image ? { image: [a.image] } : {}),
     ...(a.datePublished ? { datePublished: a.datePublished } : {}),
     ...(a.dateModified || a.datePublished ? { dateModified: a.dateModified || a.datePublished } : {}),
-    // A bare login handle is not a person's name; credit the newsroom instead.
-    author: a.author && !/^[a-z0-9._-]+$/i.test(a.author.trim())
-      ? { "@type": "Person", name: a.author }
+    // Login handles and newsroom labels are not a person's name.
+    author: a.author && !/^[a-z0-9._-]+$/i.test(a.author.trim()) && !/(?:^|\s)(?:ডেস্ক|প্রতিবেদক)$/.test(a.author.trim())
+      ? { "@type": "Person", name: a.author.trim() }
       : { "@type": "Organization", name: SITE_NAME, url: `${SITE_URL}/` },
     publisher: PUBLISHER_LD,
     ...(a.section ? { articleSection: a.section } : {}),

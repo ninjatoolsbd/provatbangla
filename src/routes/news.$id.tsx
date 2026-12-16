@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { AdBanner } from "@/components/ad-banner";
 import { GridCard, Meta, SectionHeading } from "@/components/news-cards";
 import { categoryName, getArticle, related } from "@/lib/news-data";
-import { canonicalLinks, pageUrl } from "@/lib/seo";
+import { canonicalLinks, jsonLdScript, newsArticleLd, pageUrl } from "@/lib/seo";
 import { summarize } from "@/lib/post-utils";
 
 export const Route = createFileRoute("/news/$id")({
@@ -45,6 +45,20 @@ export const Route = createFileRoute("/news/$id")({
         ] : []),
       ],
       links: canonicalLinks(`/news/${article.id}`),
+      scripts: [
+        jsonLdScript(
+          newsArticleLd({
+            url: pageUrl(`/news/${article.id}`),
+            headline: article.title,
+            description: article.excerpt.slice(0, 155),
+            image: article.image.startsWith("https://") ? article.image : null,
+            datePublished: article.publishedAt,
+            dateModified: article.publishedAt,
+            author: article.author,
+            section: categoryName(article.category),
+          }),
+        ),
+      ],
     };
   },
   component: NewsPage,
