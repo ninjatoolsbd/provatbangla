@@ -1,36 +1,44 @@
 import { useState } from "react";
-import { Play } from "lucide-react";
+import { ExternalLink, Play } from "lucide-react";
 
 type Channel = {
   name: string;
   color: string;
-  kind: "youtube" | "iframe" | "hls";
-  src: string;
-  /** youtube video id, used for the still image */
-  ytId?: string;
-  /** extra style for cropped iframes */
-  crop?: boolean;
+  liveUrl: string;
+  embedUrl?: string;
 };
 
 const CHANNELS: Channel[] = [
   {
-    name: "বিটিভি লাইভ",
+    name: "বিটিভি নিউজ",
     color: "#990000",
-    kind: "iframe",
-    src: "https://www.btvlive.gov.bd/channel/BTV-News?autoplay=1&mute=1",
-    crop: true,
+    liveUrl: "https://btvlive.gov.bd/channel/BTV-News",
+    embedUrl: "https://btvlive.gov.bd/channel/BTV-News",
   },
-  { name: "এনটিভি", color: "#006600", kind: "youtube", src: "TIYqx_KVEpY", ytId: "TIYqx_KVEpY" },
-  { name: "চ্যানেল ২৪", color: "#CC0000", kind: "youtube", src: "LVPgC7LQOw0", ytId: "LVPgC7LQOw0" },
-  { name: "আরটিভি লাইভ", color: "#003399", kind: "youtube", src: "PtztZQi5hCg", ytId: "PtztZQi5hCg" },
-  { name: "৭১ টিভি", color: "#333333", kind: "youtube", src: "s6XjS4u-0ZA", ytId: "s6XjS4u-0ZA" },
+  { name: "এনটিভি", color: "#006600", liveUrl: "https://www.ntvbd.com/livetv" },
   {
-    name: "সানন্দা টিভি",
-    color: "#660066",
-    kind: "hls",
-    src: "https://live.sanandatelevision.in/sananda/index.m3u8",
+    name: "চ্যানেল ২৪",
+    color: "#CC0000",
+    liveUrl: "https://www.youtube.com/@channel24digital/live",
+    embedUrl: "https://www.youtube.com/embed/x7Le8MSfhMw?autoplay=1&mute=1&playsinline=1",
   },
+  {
+    name: "আরটিভি",
+    color: "#003399",
+    liveUrl: "https://www.rtvbd.tv/live.php",
+    embedUrl: "https://www.youtube-nocookie.com/embed/QPznOv9g7fM?autoplay=1&mute=1&playsinline=1",
+  },
+  {
+    name: "একাত্তর টিভি",
+    color: "#333333",
+    liveUrl: "https://www.youtube.com/@EkattorTelevision/live",
+    embedUrl: "https://www.youtube.com/embed/bDQCnQgRdeQ?autoplay=1&mute=1&playsinline=1",
+  },
+  { name: "যমুনা টিভি", color: "#660066", liveUrl: "https://www.jamuna.tv/live" },
 ];
+
+const officialLinkClass =
+  "inline-flex items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline";
 
 function ChannelBox({ channel }: { channel: Channel }) {
   const [playing, setPlaying] = useState(false);
@@ -42,56 +50,60 @@ function ChannelBox({ channel }: { channel: Channel }) {
     >
       <div className="mb-2 flex items-center justify-between px-2 text-white">
         <h3 className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-wider sm:text-sm">
-          <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
+          <span
+            aria-hidden="true"
+            className="h-2.5 w-2.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]"
+          />
           {channel.name}
         </h3>
         <div className="h-1 w-10 rounded-full bg-white/20" />
       </div>
 
       <div className="relative aspect-video w-full flex-grow overflow-hidden rounded-sm bg-black shadow-inner">
-        {!playing ? (
-          <button
-            type="button"
-            onClick={() => setPlaying(true)}
-            aria-label={`${channel.name} চালু করুন`}
-            className="absolute inset-0 grid h-full w-full place-items-center bg-black"
-          >
-            {channel.ytId && (
-              <img
-                src={`https://i.ytimg.com/vi/${channel.ytId}/hqdefault.jpg`}
-                alt=""
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover opacity-70"
-              />
-            )}
-            <span className="relative grid size-14 place-items-center rounded-full bg-white/90 text-black shadow-lg">
-              <Play className="size-6 fill-current" />
-            </span>
-          </button>
-        ) : channel.kind === "hls" ? (
-          <video className="absolute inset-0 h-full w-full" controls autoPlay playsInline>
-            <source src={channel.src} type="application/x-mpegURL" />
-          </video>
+        {channel.embedUrl ? (
+          playing ? (
+            <iframe
+              src={channel.embedUrl}
+              title={channel.name}
+              className="absolute inset-0 h-full w-full"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setPlaying(true)}
+              aria-label={`${channel.name} চালু করুন`}
+              className="absolute inset-0 grid h-full w-full place-items-center bg-black"
+            >
+              <span className="grid size-14 place-items-center rounded-full bg-white/90 text-black shadow-lg">
+                <Play className="size-6 fill-current" aria-hidden="true" />
+              </span>
+            </button>
+          )
         ) : (
-          <iframe
-            src={
-              channel.kind === "youtube"
-                ? `https://www.youtube.com/embed/${channel.src}?autoplay=1&mute=1&playsinline=1`
-                : channel.src
-            }
-            title={channel.name}
-            className="absolute inset-0 h-full w-full"
-            style={channel.crop ? { top: "-85px", height: "calc(100% + 85px)" } : undefined}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
+          <a
+            href={channel.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${officialLinkClass} absolute inset-0 justify-center text-white`}
+          >
+            লাইভ দেখুন <ExternalLink className="size-4" aria-hidden="true" />
+          </a>
         )}
       </div>
 
-      <div className="mt-2 px-2">
-        <p className="text-[10px] font-bold italic text-white/90">সরাসরি সম্প্রচার</p>
-      </div>
+      {channel.embedUrl && (
+        <a
+          href={channel.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${officialLinkClass} mt-2 px-2 text-white`}
+        >
+          অফিসিয়াল লাইভ খুলুন <ExternalLink className="size-3.5" aria-hidden="true" />
+        </a>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 # Graph Report - provatbangla  (2026-12-18)
 
 ## Corpus Check
-- 244 files · ~94,724 words
+- 244 files · ~94,673 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 10 file(s) not represented in the graph (top: (none) 5, .toml 3, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cd482cee`
+- Built from commit: `2ea3d4cc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -126,9 +126,9 @@
   .lovable/plan/ui-refinement-plan-kalbela-style-alignment-2026-08-16.md → src/components/home-widgets.tsx
 - `3. Home Page & Section Layouts` --references--> `LatestPosts()`  [INFERRED]
   .lovable/plan/ui-refinement-plan-kalbela-style-alignment-2026-08-16.md → src/components/latest-posts.tsx
-- `4. News Cards & Typography` --references--> `LeadCard()`  [INFERRED]
-  .lovable/plan/ui-refinement-plan-kalbela-style-alignment-2026-08-16.md → src/components/news-cards.tsx
 - `4. News Cards & Typography` --references--> `GridCard()`  [INFERRED]
+  .lovable/plan/ui-refinement-plan-kalbela-style-alignment-2026-08-16.md → src/components/news-cards.tsx
+- `4. News Cards & Typography` --references--> `LeadCard()`  [INFERRED]
   .lovable/plan/ui-refinement-plan-kalbela-style-alignment-2026-08-16.md → src/components/news-cards.tsx
 
 ## Import Cycles
@@ -399,15 +399,15 @@ Nodes (3): AccordionContent, AccordionItem, AccordionTrigger
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cn()` connect `cn` to `react`, `cms.ts`, `sidebar.tsx`, `@tanstack/react-router`, `rich-text-editor.tsx`, `news-cards.tsx`, `scroll-area.tsx`, `class-variance-authority`, `routes/index.tsx`, `sheet.tsx`, `carousel.tsx`, `__root.tsx`, `form.tsx`, `chart.tsx`, `command.tsx`, `post.$slug.tsx`, `pagination.tsx`, `breadcrumb.tsx`, `drawer.tsx`, `navigation-menu.tsx`, `input-otp.tsx`, `table.tsx`, `accordion.tsx`?**
-  _High betweenness centrality (0.192) - this node is a cross-community bridge._
+  _High betweenness centrality (0.194) - this node is a cross-community bridge._
 - **Should `react` be split into smaller, more focused modules?**
   _Cohesion score 0.058678611422172455 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `cn`, `cms.ts`, `dependencies`, `sidebar.tsx`, `@tanstack/react-router`, `admin-cloud-client.server.ts`, `package.json`, `rich-text-editor.tsx`, `news-cards.tsx`, `admin/epaper.tsx`, `scroll-area.tsx`, `class-variance-authority`, `routes/index.tsx`, `import.tsx`, `sheet.tsx`, `carousel.tsx`, `__root.tsx`, `form.tsx`, `chart.tsx`, `command.tsx`, `post.$slug.tsx`, `pagination.tsx`, `breadcrumb.tsx`, `drawer.tsx`, `navigation-menu.tsx`, `live-tv-players.tsx`, `input-otp.tsx`, `table.tsx`, `accordion.tsx`?**
-  _High betweenness centrality (0.099) - this node is a cross-community bridge._
+  _High betweenness centrality (0.084) - this node is a cross-community bridge._
 - **Should `cn` be split into smaller, more focused modules?**
   _Cohesion score 0.04680365296803653 - nodes in this community are weakly interconnected._
 - **Why does `@tanstack/react-start` connect `@tanstack/react-start` to `react`, `cms.ts`, `dependencies`, `auto-news.server.ts`, `post.$slug.tsx`, `admin-cloud-client.server.ts`, `package.json`, `news-cards.tsx`, `ai-providers.server.ts`, `news-media.server.ts`, `admin/epaper.tsx`, `sitemap[.]xml.ts`, `generateTextWithFallback`, `wp-import.functions.ts`, `import.tsx`, `server.ts`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **Should `devDependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.045068027210884355 - nodes in this community are weakly interconnected._
 - **Should `routeTree.gen.ts` be split into smaller, more focused modules?**
