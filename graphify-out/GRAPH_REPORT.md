@@ -1,17 +1,17 @@
-# Graph Report - provatbangla  (2026-12-17)
+# Graph Report - provatbangla  (2026-12-18)
 
 ## Corpus Check
-- 238 files · ~91,961 words
+- 244 files · ~94,724 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 10 file(s) not represented in the graph (top: (none) 5, .toml 3, .lock 1)
 
 ## Summary
-- 1297 nodes · 3248 edges · 93 communities (61 shown, 32 thin omitted)
+- 1335 nodes · 3411 edges · 93 communities (64 shown, 29 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 56 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c94001db`
+- Built from commit: `cd482cee`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -37,16 +37,16 @@
 - @radix-ui/react-aspect-ratio
 - news-generate.server.ts
 - scroll-area.tsx
-- @ai-sdk/openai-compatible@^3.0.20
+- sitemap[.]xml.ts
 - components.json
 - generateTextWithFallback
 - @tanstack/react-start
 - news-data.ts
 - class-variance-authority
 - routes/index.tsx
-- post.$slug.tsx
+- wp-import.functions.ts
 - import.tsx
-- context-menu.tsx
+- sheet.tsx
 - carousel.tsx
 - __root.tsx
 - Plan: Auto-Generate and Download News Photocard
@@ -55,7 +55,7 @@
 - Component Refinements
 - chart.tsx
 - command.tsx
-- public-posts.functions.ts
+- post.$slug.tsx
 - pagination.tsx
 - Proposed Changes
 - Proposed Changes
@@ -76,34 +76,34 @@
 - ফটোকার্ড জেনারেটর পুনরুদ্ধার
 - বর্তমান ভাঙা অংশ ঠিক করার পরিকল্পনা
 - News bd
-- image-prompt.server.ts
+- table.tsx
 - rss[.]xml.ts
 - পথনির্দেশক তারা
-- start.ts
-- ads.tsx
-- breaking.tsx
+- server.ts
+- news-rewrite.server.ts
+- SEO রিভিউ — provatbangla.com
 - Routes
 - accordion.tsx
 - ai@^7.0.47
-- cmdk
-- aws4fetch
-- jpeg-js
+- @radix-ui/react-collapsible
+- clsx
+- embla-carousel-react
 - @radix-ui/react-avatar
-- @radix-ui/react-context-menu
-- @radix-ui/react-dropdown-menu
-- @radix-ui/react-radio-group
-- @radix-ui/react-slot
-- react-dom@^19.2.0
-- @radix-ui/react-slider
-- recharts
+- fast-png
+- @radix-ui/react-accordion
+- @radix-ui/react-alert-dialog
+- @radix-ui/react-checkbox
+- @radix-ui/react-navigation-menu
+- @radix-ui/react-progress
+- @radix-ui/react-scroll-area
 - @tailwindcss/vite@^4.2.1
 - vaul
-- Route
+- @radix-ui/react-separator
 - tw-animate-css@^1.3.4
 - news-image.$.ts
 - r2.$.ts
 - roadmap.md
-- related-posts.ts
+- react-day-picker
 - cron-sync.ts
 - Route
 
@@ -111,38 +111,38 @@
 1. `cn()` - 249 edges
 2. `react` - 80 edges
 3. `lucide-react` - 57 edges
-4. `@tanstack/react-router` - 55 edges
-5. `FileRoutesByPath` - 41 edges
+4. `@tanstack/react-router` - 57 edges
+5. `FileRoutesByPath` - 42 edges
 6. `SiteHeader()` - 33 edges
 7. `SiteFooter()` - 31 edges
 8. `@tanstack/react-query` - 30 edges
-9. `WritePage()` - 27 edges
-10. `Button` - 27 edges
+9. `canonicalLinks()` - 28 edges
+10. `@tanstack/react-start` - 28 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `3. Ticker & Widgets (`src/components/breaking-ticker.tsx`, `src/components/bottom-widgets.tsx`)` --references--> `BottomWidgets()`  [INFERRED]
   .lovable/plan/responsive-design-overhaul-plan-2026-08-17.md → src/components/bottom-widgets.tsx
-- `3. Home Page & Section Layouts` --references--> `LatestPosts()`  [INFERRED]
-  .lovable/plan/ui-refinement-plan-kalbela-style-alignment-2026-08-16.md → src/components/latest-posts.tsx
 - `3. Home Page & Section Layouts` --references--> `BarHeading()`  [INFERRED]
   .lovable/plan/ui-refinement-plan-kalbela-style-alignment-2026-08-16.md → src/components/home-widgets.tsx
-- `4. News Cards & Typography` --references--> `GridCard()`  [INFERRED]
-  .lovable/plan/ui-refinement-plan-kalbela-style-alignment-2026-08-16.md → src/components/news-cards.tsx
+- `3. Home Page & Section Layouts` --references--> `LatestPosts()`  [INFERRED]
+  .lovable/plan/ui-refinement-plan-kalbela-style-alignment-2026-08-16.md → src/components/latest-posts.tsx
 - `4. News Cards & Typography` --references--> `LeadCard()`  [INFERRED]
+  .lovable/plan/ui-refinement-plan-kalbela-style-alignment-2026-08-16.md → src/components/news-cards.tsx
+- `4. News Cards & Typography` --references--> `GridCard()`  [INFERRED]
   .lovable/plan/ui-refinement-plan-kalbela-style-alignment-2026-08-16.md → src/components/news-cards.tsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (93 total, 32 thin omitted)
+## Communities (93 total, 29 thin omitted)
 
 ### Community 0 - "react"
-Cohesion: 0.05
-Nodes (70): react, Button, buttonVariants, Calendar(), CalendarDayButton(), DialogContent, DialogDescription, DialogHeader() (+62 more)
+Cohesion: 0.06
+Nodes (67): react, Button, buttonVariants, Calendar(), CalendarDayButton(), DialogContent, DialogDescription, DialogFooter() (+59 more)
 
 ### Community 1 - "cn"
-Cohesion: 0.04
-Nodes (57): ArchiveCalendar(), LatestPopularTabs(), AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter(), AlertDialogHeader() (+49 more)
+Cohesion: 0.05
+Nodes (55): ArchiveCalendar(), LatestPopularTabs(), AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter(), AlertDialogHeader() (+47 more)
 
 ### Community 2 - "devDependencies"
 Cohesion: 0.05
@@ -150,103 +150,107 @@ Nodes (46): devDependencies, drizzle-kit@0.x, drizzle-orm@0.x, eslint@^9.32.0, e
 
 ### Community 3 - "routeTree.gen.ts"
 Cohesion: 0.04
-Nodes (48): AboutUsRoute, AdminAdsRoute, AdminAutomationRoute, AdminBreakingRoute, AdminCategoriesRoute, AdminCommentsRoute, AdminEpaperRoute, AdminImportRoute (+40 more)
+Nodes (49): AboutUsRoute, AdminAdsRoute, AdminAutomationRoute, AdminBreakingRoute, AdminCategoriesRoute, AdminCommentsRoute, AdminEpaperRoute, AdminImportRoute (+41 more)
 
 ### Community 4 - "cms.ts"
-Cohesion: 0.12
-Nodes (38): sonner, @tanstack/react-query, emptyForm(), FieldDef, FieldType, Props, ResourceManager(), CategoryRow (+30 more)
+Cohesion: 0.09
+Nodes (52): lucide-react, sonner, @tanstack/react-query, @tanstack/react-router, emptyForm(), FieldDef, FieldType, Props (+44 more)
 
 ### Community 5 - "dependencies"
 Cohesion: 0.04
-Nodes (46): dependencies, date-fns@^4.1.0, embla-carousel-react@^8.6.0, lucide-react@0.414.0, pngjs@^7.0.0, @radix-ui/react-accordion@^1.2.12, @radix-ui/react-collapsible@^1.1.12, @radix-ui/react-dialog@^1.1.15 (+38 more)
+Nodes (48): dependencies, cmdk@^1.1.1, date-fns@^4.1.0, @hookform/resolvers@^5.2.2, lucide-react@0.414.0, pngjs@^7.0.0, @radix-ui/react-context-menu@^2.2.16, @radix-ui/react-label@^2.1.8 (+40 more)
 
 ### Community 6 - "sidebar.tsx"
-Cohesion: 0.07
-Nodes (41): AdminSidebar(), contentItems, engageItems, systemItems, Separator, SheetContent, SheetContentProps, SheetDescription (+33 more)
+Cohesion: 0.08
+Nodes (36): AdminSidebar(), contentItems, engageItems, systemItems, Separator, SidebarContent, SidebarContext, SidebarContextProps (+28 more)
 
 ### Community 7 - "auto-news.server.ts"
-Cohesion: 0.10
-Nodes (40): assertAdmin(), previewSchema, previewSource, publishAutoPreview, runAutoImport, admin, AutoPreview, AutoRunResult (+32 more)
+Cohesion: 0.09
+Nodes (41): assertAdmin(), previewSchema, previewSource, publishAutoPreview, runAutoImport, admin, AutoPreview, AutoRunResult (+33 more)
 
 ### Community 8 - "@tanstack/react-router"
-Cohesion: 0.17
-Nodes (26): lucide-react, @tanstack/react-router, extraLinks, SiteFooter(), socials, SiteHeader(), SocialGroup, socialGroups (+18 more)
+Cohesion: 0.12
+Nodes (38): VideoStrip(), extraLinks, SiteFooter(), socials, SiteHeader(), SocialGroup, socialGroups, SocialMegaMenu() (+30 more)
 
 ### Community 9 - "admin-cloud-client.server.ts"
 Cohesion: 0.08
-Nodes (31): @supabase/supabase-js@^2.112.3, @supabase/supabase-js, createSupabaseFetch(), isNewSupabaseApiKey(), requireSupabaseAuth, createSupabaseAdminClient(), createSupabaseFetch(), isNewSupabaseApiKey() (+23 more)
+Nodes (30): @supabase/supabase-js@^2.112.3, @supabase/supabase-js, createSupabaseFetch(), isNewSupabaseApiKey(), requireSupabaseAuth, createSupabaseAdminClient(), createSupabaseFetch(), isNewSupabaseApiKey() (+22 more)
 
 ### Community 10 - "package.json"
 Cohesion: 0.06
-Nodes (34): clsx@^2.1.1, fast-png@^8.0.0, @hookform/resolvers@^5.2.2, input-otp@^1.4.2, @radix-ui/react-alert-dialog@^1.1.15, @radix-ui/react-checkbox@^1.3.3, @radix-ui/react-navigation-menu@^1.2.14, @radix-ui/react-popover@^1.1.15 (+26 more)
+Nodes (34): @ai-sdk/openai-compatible@^3.0.20, aws4fetch@^1.0.20, input-otp@^1.4.2, jpeg-js@^0.4.4, @radix-ui/react-dialog@^1.1.15, @radix-ui/react-dropdown-menu@^2.1.16, @radix-ui/react-hover-card@^1.1.15, @radix-ui/react-menubar@^1.1.16 (+26 more)
 
 ### Community 11 - "rich-text-editor.tsx"
 Cohesion: 0.08
 Nodes (24): @tiptap/extension-color@^3.30.1, @tiptap/extension-image@^3.30.1, @tiptap/extension-link@^3.30.1, @tiptap/extension-placeholder@^3.30.1, @tiptap/extension-text-style@^3.30.1, @tiptap/extension-underline@^3.30.1, @tiptap/extension-youtube@^3.30.1, @tiptap/react@^3.30.1 (+16 more)
 
 ### Community 12 - "news-cards.tsx"
-Cohesion: 0.15
-Nodes (25): 3. Home Page & Section Layouts, 4. News Cards & Typography, HomeSection(), HomeSectionProps, BarHeading(), EpaperCard(), OpinionColumn(), PollWidget() (+17 more)
+Cohesion: 0.16
+Nodes (24): 4. News Cards & Typography, HomeSection(), HomeSectionProps, BarHeading(), EpaperCard(), OpinionColumn(), PollWidget(), HOME_STORY_COUNT (+16 more)
 
 ### Community 13 - "ai-providers.server.ts"
 Cohesion: 0.17
 Nodes (19): vitest, createLovableAiGatewayProvider(), assertTextAiAdmin(), geminiApi(), getTextAiConfiguration(), requestJson(), RequestOptions, runTextProvider() (+11 more)
 
 ### Community 14 - "news-media.server.ts"
-Cohesion: 0.08
-Nodes (31): consumeLastCapturedError(), describeError(), describeStatus(), originalConsoleError, safeStringify(), renderErrorPage(), base64ToBytes(), bytesToBase64() (+23 more)
+Cohesion: 0.14
+Nodes (20): base64ToBytes(), bytesToBase64(), fetchBytes(), geminiEdit(), GeminiParts, processSourceImage(), processSourceImageDetailed(), resolveAssetUrl() (+12 more)
 
 ### Community 15 - "FileRoutesByPath"
-Cohesion: 0.08
-Nodes (25): Route, Route, Route, Route, Route, Route, Route, Route (+17 more)
+Cohesion: 0.11
+Nodes (18): Route, Route, Route, Route, Route, Route, Route, meta() (+10 more)
 
 ### Community 16 - "admin/epaper.tsx"
-Cohesion: 0.22
-Nodes (19): EpaperSection(), bnDate(), bnNum(), buildEpaperPages(), EPAPER_CATEGORIES, EpaperPageData, EpaperPost, EpaperSheet() (+11 more)
+Cohesion: 0.20
+Nodes (21): EpaperSection(), bnDate(), bnNum(), buildEpaperPages(), EPAPER_CATEGORIES, EpaperPageData, EpaperPost, EpaperSheet() (+13 more)
 
 ### Community 17 - "compilerOptions"
 Cohesion: 0.08
 Nodes (23): compilerOptions, allowImportingTsExtensions, exactOptionalPropertyTypes, jsx, lib, module, moduleResolution, noEmit (+15 more)
 
 ### Community 19 - "news-generate.server.ts"
-Cohesion: 0.13
-Nodes (16): test(), test(), adminCloud, generateNews, Article, GenerateInput, GenerateInputType, runGenerate() (+8 more)
+Cohesion: 0.19
+Nodes (11): test(), test(), basicPrompt(), buildRelevantImagePrompt(), stripHtml(), generateNews, Article, GenerateInput (+3 more)
+
+### Community 21 - "sitemap[.]xml.ts"
+Cohesion: 0.33
+Nodes (11): isSafeSitemapPath(), isSitemapRouteIncluded(), RouteMatch, SitemapEntry, sitemapPathForLocation(), sitemapRouteInventoryVersion, sitemapStaticPaths(), sitemapXML() (+3 more)
 
 ### Community 22 - "components.json"
 Cohesion: 0.11
 Nodes (18): aliases, components, hooks, lib, ui, utils, iconLibrary, registries (+10 more)
 
 ### Community 23 - "generateTextWithFallback"
-Cohesion: 0.14
-Nodes (13): extractJsonBlock(), generateTextWithFallback(), rewriteNews, RewriteInput, RewriteResult, RewriteSchema, runRewrite(), toneHint (+5 more)
+Cohesion: 0.24
+Nodes (7): extractJsonBlock(), generateTextWithFallback(), suggestCategory, test(), test(), test(), test()
 
 ### Community 24 - "@tanstack/react-start"
-Cohesion: 0.21
-Nodes (13): @tanstack/react-start@1.168.60, zod@^3.24.2, @tanstack/react-start, zod, createBackendFetch(), requireCloudAuth, buildPrompt(), regeneratePostImage (+5 more)
+Cohesion: 0.42
+Nodes (6): @tanstack/react-start, zod, createBackendFetch(), requireCloudAuth, buildPrompt(), regeneratePostImage
 
 ### Community 25 - "news-data.ts"
-Cohesion: 0.18
-Nodes (18): LatestPosts(), Meta(), SectionHeading(), kalbelaImages, kbImage(), articles, banglaDate, bodyOf() (+10 more)
+Cohesion: 0.12
+Nodes (26): LatestPosts(), Meta(), SectionHeading(), kalbelaImages, kbImage(), articles, banglaDate, bodyOf() (+18 more)
 
 ### Community 26 - "class-variance-authority"
-Cohesion: 0.13
-Nodes (16): class-variance-authority@^0.7.1, @radix-ui/react-toggle@^1.1.10, class-variance-authority, @radix-ui/react-toggle, Alert, AlertDescription, AlertTitle, alertVariants (+8 more)
+Cohesion: 0.15
+Nodes (14): class-variance-authority@^0.7.1, class-variance-authority, Alert, AlertDescription, AlertTitle, alertVariants, Badge(), BadgeProps (+6 more)
 
 ### Community 27 - "routes/index.tsx"
-Cohesion: 0.16
-Nodes (17): AdBanner(), DemoAd, demoAds, BottomWidgets(), DIVISION_DISTRICTS, DIVISION_NAMES, DivisionMap(), haystack() (+9 more)
+Cohesion: 0.15
+Nodes (19): AdBanner(), DemoAd, demoAds, BottomWidgets(), BreakingTicker(), DIVISION_DISTRICTS, DIVISION_NAMES, DivisionMap() (+11 more)
 
-### Community 28 - "post.$slug.tsx"
-Cohesion: 0.23
-Nodes (11): BreakingTicker(), MoreNewsSection(), banglaDateTime(), fetchPublishedPosts(), paragraphs(), absolutePublicUrl(), PostPage(), PostSearch (+3 more)
+### Community 28 - "wp-import.functions.ts"
+Cohesion: 0.29
+Nodes (8): bylineName(), DEFAULT_BYLINE, importWpPosts, itemSchema, mirrorImage(), normalizeSlug(), schema, resetForm()
 
 ### Community 29 - "import.tsx"
 Cohesion: 0.28
 Nodes (14): collectCategories(), firstImageInHtml(), guessCategory(), htmlToPlainText(), metaMap(), parseWxr(), pick(), text() (+6 more)
 
-### Community 30 - "context-menu.tsx"
-Cohesion: 0.20
-Nodes (9): ContextMenuCheckboxItem, ContextMenuContent, ContextMenuItem, ContextMenuLabel, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut(), ContextMenuSubContent (+1 more)
+### Community 30 - "sheet.tsx"
+Cohesion: 0.31
+Nodes (9): SheetContent, SheetContentProps, SheetDescription, SheetFooter(), SheetHeader(), SheetOverlay, SheetTitle, sheetVariants (+1 more)
 
 ### Community 31 - "carousel.tsx"
 Cohesion: 0.19
@@ -280,17 +284,17 @@ Nodes (10): ChartConfig, ChartContainer, ChartContext, ChartContextProps, ChartL
 Cohesion: 0.20
 Nodes (9): Command, CommandDialog(), CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator (+1 more)
 
-### Community 39 - "public-posts.functions.ts"
-Cohesion: 0.25
-Nodes (10): VideoStrip(), getCategoryPostsPage, getHomeSectionPosts, getPostForPreview, getPublishedPost, pickPostFields(), { createClient }, getRelatedPosts (+2 more)
+### Community 39 - "post.$slug.tsx"
+Cohesion: 0.14
+Nodes (20): Reveal(), paragraphs(), getCategoryPostsPage, getHomeSectionPosts, getPostForPreview, getPublishedPost, pickPostFields(), { createClient } (+12 more)
 
 ### Community 40 - "pagination.tsx"
 Cohesion: 0.24
 Nodes (9): ButtonProps, Pagination(), PaginationContent, PaginationEllipsis(), PaginationItem, PaginationLink(), PaginationLinkProps, PaginationNext() (+1 more)
 
 ### Community 41 - "Proposed Changes"
-Cohesion: 0.25
-Nodes (7): 1. Typography & Global Styles, 2. Header & Navigation Refinement, 5. Post Page Layout, 6. Iconography, Proposed Changes, Technical Details, UI Refinement Plan - Kalbela Style Alignment
+Cohesion: 0.22
+Nodes (8): 1. Typography & Global Styles, 2. Header & Navigation Refinement, 3. Home Page & Section Layouts, 5. Post Page Layout, 6. Iconography, Proposed Changes, Technical Details, UI Refinement Plan - Kalbela Style Alignment
 
 ### Community 42 - "Proposed Changes"
 Cohesion: 0.22
@@ -364,39 +368,47 @@ Nodes (3): কারিগরি বিবরণ, বর্তমান ভা�
 Cohesion: 0.50
 Nodes (3): Build with Lovable, Development, News bd
 
-### Community 60 - "image-prompt.server.ts"
-Cohesion: 1.00
-Nodes (3): basicPrompt(), buildRelevantImagePrompt(), stripHtml()
+### Community 60 - "table.tsx"
+Cohesion: 0.22
+Nodes (8): Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow
 
 ### Community 61 - "rss[.]xml.ts"
 Cohesion: 0.83
 Nodes (3): escapeXml(), Route, stripHtml()
 
-### Community 63 - "start.ts"
+### Community 63 - "server.ts"
+Cohesion: 0.14
+Nodes (14): attachSupabaseAuth, consumeLastCapturedError(), describeError(), describeStatus(), originalConsoleError, safeStringify(), renderErrorPage(), fetch() (+6 more)
+
+### Community 64 - "news-rewrite.server.ts"
+Cohesion: 0.29
+Nodes (6): rewriteNews, RewriteInput, RewriteResult, RewriteSchema, runRewrite(), toneHint
+
+### Community 65 - "SEO রিভিউ — provatbangla.com"
 Cohesion: 0.50
-Nodes (3): attachSupabaseAuth, csrfMiddleware, errorMiddleware
+Nodes (3): SEO রিভিউ — provatbangla.com, গুগলে র‍্যাঙ্ক সম্পর্কে, ব্যর্থ সমস্যাগুলোর অর্থ
 
 ### Community 67 - "accordion.tsx"
 Cohesion: 0.50
 Nodes (3): AccordionContent, AccordionItem, AccordionTrigger
 
 ## Knowledge Gaps
-- **32 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `cn` to `react`, `sidebar.tsx`, `@tanstack/react-router`, `rich-text-editor.tsx`, `news-cards.tsx`, `scroll-area.tsx`, `class-variance-authority`, `routes/index.tsx`, `post.$slug.tsx`, `context-menu.tsx`, `carousel.tsx`, `__root.tsx`, `form.tsx`, `chart.tsx`, `command.tsx`, `pagination.tsx`, `breadcrumb.tsx`, `drawer.tsx`, `navigation-menu.tsx`, `input-otp.tsx`, `accordion.tsx`?**
-  _High betweenness centrality (0.203) - this node is a cross-community bridge._
+- **Why does `cn()` connect `cn` to `react`, `cms.ts`, `sidebar.tsx`, `@tanstack/react-router`, `rich-text-editor.tsx`, `news-cards.tsx`, `scroll-area.tsx`, `class-variance-authority`, `routes/index.tsx`, `sheet.tsx`, `carousel.tsx`, `__root.tsx`, `form.tsx`, `chart.tsx`, `command.tsx`, `post.$slug.tsx`, `pagination.tsx`, `breadcrumb.tsx`, `drawer.tsx`, `navigation-menu.tsx`, `input-otp.tsx`, `table.tsx`, `accordion.tsx`?**
+  _High betweenness centrality (0.192) - this node is a cross-community bridge._
 - **Should `react` be split into smaller, more focused modules?**
-  _Cohesion score 0.0548258138206739 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `cn`, `cms.ts`, `dependencies`, `sidebar.tsx`, `@tanstack/react-router`, `package.json`, `rich-text-editor.tsx`, `news-cards.tsx`, `ai-providers.server.ts`, `admin/epaper.tsx`, `scroll-area.tsx`, `class-variance-authority`, `routes/index.tsx`, `post.$slug.tsx`, `import.tsx`, `context-menu.tsx`, `carousel.tsx`, `__root.tsx`, `form.tsx`, `chart.tsx`, `command.tsx`, `pagination.tsx`, `breadcrumb.tsx`, `drawer.tsx`, `navigation-menu.tsx`, `live-tv-players.tsx`, `input-otp.tsx`, `accordion.tsx`?**
-  _High betweenness centrality (0.108) - this node is a cross-community bridge._
+  _Cohesion score 0.058678611422172455 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react` to `cn`, `cms.ts`, `dependencies`, `sidebar.tsx`, `@tanstack/react-router`, `admin-cloud-client.server.ts`, `package.json`, `rich-text-editor.tsx`, `news-cards.tsx`, `admin/epaper.tsx`, `scroll-area.tsx`, `class-variance-authority`, `routes/index.tsx`, `import.tsx`, `sheet.tsx`, `carousel.tsx`, `__root.tsx`, `form.tsx`, `chart.tsx`, `command.tsx`, `post.$slug.tsx`, `pagination.tsx`, `breadcrumb.tsx`, `drawer.tsx`, `navigation-menu.tsx`, `live-tv-players.tsx`, `input-otp.tsx`, `table.tsx`, `accordion.tsx`?**
+  _High betweenness centrality (0.099) - this node is a cross-community bridge._
 - **Should `cn` be split into smaller, more focused modules?**
-  _Cohesion score 0.044684684684684686 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `@tanstack/react-router` to `react`, `cn`, `cms.ts`, `dependencies`, `sidebar.tsx`, `package.json`, `rich-text-editor.tsx`, `news-cards.tsx`, `ai-providers.server.ts`, `admin/epaper.tsx`, `news-data.ts`, `post.$slug.tsx`, `import.tsx`, `context-menu.tsx`, `carousel.tsx`, `command.tsx`, `pagination.tsx`, `breadcrumb.tsx`, `navigation-menu.tsx`, `live-tv-players.tsx`, `input-otp.tsx`, `accordion.tsx`?**
+  _Cohesion score 0.04680365296803653 - nodes in this community are weakly interconnected._
+- **Why does `@tanstack/react-start` connect `@tanstack/react-start` to `react`, `cms.ts`, `dependencies`, `auto-news.server.ts`, `post.$slug.tsx`, `admin-cloud-client.server.ts`, `package.json`, `news-cards.tsx`, `ai-providers.server.ts`, `news-media.server.ts`, `admin/epaper.tsx`, `sitemap[.]xml.ts`, `generateTextWithFallback`, `wp-import.functions.ts`, `import.tsx`, `server.ts`?**
   _High betweenness centrality (0.069) - this node is a cross-community bridge._
 - **Should `devDependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.045068027210884355 - nodes in this community are weakly interconnected._
 - **Should `routeTree.gen.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.04081632653061224 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.04 - nodes in this community are weakly interconnected._

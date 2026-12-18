@@ -1,4 +1,6 @@
-import { supabase } from "@/integrations/supabase/client";
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { createPublicServerClient } from "@/lib/supabase-public";
 import type { EpaperPost } from "@/components/epaper-sheet";
 
 export type EpaperEdition = {
@@ -11,9 +13,14 @@ export type EpaperEdition = {
 };
 
 const POST_COLS = "id,title,excerpt,content,category,image_url,slug,view_count,published_at,created_at";
+export const LIVE_EPAPER_ID = "latest";
 
-export async function loadEpaper(id?: string) {
-  try {
+const dhakaDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Dhaka", dateStyle: "short" });
+
+const getEpaper = createServerFn({ method: "GET" })
+  .validator(z.object({ id: z.string().optional() }))
+  .handler(async ({ data: { id } }) => {
+    const supabase = createPublicServerClient();
     const { data: list } = await supabase
       .from("epaper_editions")
       .select("id,title,edition_date,week_start,week_end,post_ids")
@@ -21,18 +28,49 @@ export async function loadEpaper(id?: string) {
       .order("edition_date", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(20);
-    const editions = ((list as EpaperEdition[]) ?? []).filter((e) => e.post_ids?.length);
-    const edition = (id && editions.find((e) => e.id === id)) || editions[0] || null;
-    let posts: EpaperPost[] = [];
-    if (edition) {
-      const { data } = await supabase
+    const editions: EpaperEdition[] = (list ?? []).filter((e) => e.post_ids?.length);
+    const requested = editions.find((e) => e.id === id);
+
+    if (!requested) {
+      const { data: latest } = await supabase
         .from("posts")
         .select(POST_COLS)
-        .in("id", edition.post_ids)
-        .eq("status", "published");
-      posts = (data as EpaperPost[]) ?? [];
+        .eq("status", "published")
+        .order("published_at", { ascending: false, nullsFirst: false })
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(40);
+      const first = latest?.[0];
+      if (first) {
+        const date = dhakaDate.format(new Date(first.published_at ?? first.created_at));
+        const posts = (latest ?? []).filter((p) =>
+          dhakaDate.format(new Date(p.published_at ?? p.created_at)) === date,
+        );
+        const edition: EpaperEdition = {
+          id: LIVE_EPAPER_ID,
+          title: "প্রভাতবাংলা দৈনিক ই-পেপার",
+          edition_date: date,
+          week_start: null,
+          week_end: null,
+          post_ids: posts.map((post) => post.id),
+        };
+        return { editions, edition, posts };
+      }
     }
-    return { editions, edition, posts };
+
+    const edition = requested ?? editions[0] ?? null;
+    if (!edition) return { editions, edition, posts: [] as EpaperPost[] };
+    const { data: posts } = await supabase
+      .from("posts")
+      .select(POST_COLS)
+      .in("id", edition.post_ids)
+      .eq("status", "published");
+    return { editions, edition, posts: posts ?? [] };
+  });
+
+export async function loadEpaper(id?: string) {
+  try {
+    return await getEpaper({ data: { id } });
   } catch {
     return { editions: [] as EpaperEdition[], edition: null, posts: [] as EpaperPost[] };
   }

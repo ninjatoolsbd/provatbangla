@@ -3,13 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { Newspaper } from "lucide-react";
 
 import { bnDate, bnNum, buildEpaperPages, snippet } from "@/components/epaper-sheet";
-import { editionLabel, loadEpaper } from "@/lib/epaper-data";
+import { editionLabel, LIVE_EPAPER_ID, loadEpaper } from "@/lib/epaper-data";
 import logoAsset from "@/lib/logo";
 
 export function EpaperSection() {
   const { data } = useQuery({ queryKey: ["epaper-latest"], queryFn: () => loadEpaper() });
   const edition = data?.edition;
-  const pages = data ? buildEpaperPages(data.posts) : [];
+  const pages = data ? buildEpaperPages(data.posts, edition?.id === LIVE_EPAPER_ID) : [];
   if (!edition || !pages.length) return null;
   const label = editionLabel(edition, bnDate);
   const [lead, ...rest] = pages[0]?.posts ?? [];

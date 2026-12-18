@@ -6,7 +6,7 @@ import { z } from "zod";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { EpaperSheet, bnDate, buildEpaperPages } from "@/components/epaper-sheet";
-import { editionLabel, loadEpaper } from "@/lib/epaper-data";
+import { editionLabel, LIVE_EPAPER_ID, loadEpaper } from "@/lib/epaper-data";
 
 export const Route = createFileRoute("/epaper")({
   staticData: { sitemap: true },
@@ -17,9 +17,9 @@ export const Route = createFileRoute("/epaper")({
     meta: [
       ...pageSeoMeta("/epaper"),
       { title: "ই-পেপার — প্রভাতবাংলা" },
-      { name: "description", content: "প্রভাতবাংলা সাপ্তাহিক ই-পেপার — সপ্তাহের সেরা খবর সংবাদপত্রের মতো করে পড়ুন ও PDF নামান।" },
+      { name: "description", content: "প্রভাতবাংলার সর্বশেষ প্রকাশিত খবর ই-পেপারে পড়ুন ও PDF নামান।" },
       { property: "og:title", content: "ই-পেপার — প্রভাতবাংলা" },
-      { property: "og:description", content: "প্রভাতবাংলা সাপ্তাহিক ই-পেপার — সপ্তাহের সেরা খবর।" },
+      { property: "og:description", content: "প্রভাতবাংলার সর্বশেষ প্রকাশিত খবরের ই-পেপার।" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/epaper")({
 
 function EPaperPage() {
   const { editions, edition, posts } = Route.useLoaderData();
-  const pages = buildEpaperPages(posts);
+  const pages = buildEpaperPages(posts, edition?.id === LIVE_EPAPER_ID);
   const label = edition ? editionLabel(edition, bnDate) : "";
 
   return (
@@ -45,19 +45,23 @@ function EPaperPage() {
             {edition && <p className="text-sm text-muted-foreground">সংখ্যা: {label}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {editions.length > 1 && (
+            {editions.length > 0 && (
               <select
-                value={edition?.id}
-                onChange={(e) => (window.location.href = `/epaper?id=${e.target.value}`)}
+                value={edition?.id ?? LIVE_EPAPER_ID}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  window.location.href = id === LIVE_EPAPER_ID ? "/epaper" : `/epaper?id=${encodeURIComponent(id)}`;
+                }}
                 className="rounded border border-input bg-background px-2 py-2 text-sm"
                 aria-label="পুরোনো সংখ্যা"
               >
+                <option value={LIVE_EPAPER_ID}>সর্বশেষ সংখ্যা</option>
                 {editions.map((e) => (
                   <option key={e.id} value={e.id}>{editionLabel(e, bnDate)}</option>
                 ))}
               </select>
             )}
-            {edition && (
+            {pages.length > 0 && (
               <button
                 onClick={() => window.print()}
                 className="flex items-center gap-1 bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"

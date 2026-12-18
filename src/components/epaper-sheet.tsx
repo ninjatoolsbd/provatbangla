@@ -1,4 +1,5 @@
 import logoAsset from "@/lib/logo";
+import { categoryName } from "@/lib/news-data";
 
 export type EpaperPost = {
   id: string;
@@ -45,15 +46,16 @@ export const snippet = (p: EpaperPost, len: number) => {
 export type EpaperPageData = { no: number; label: string; posts: EpaperPost[] };
 
 /** Splits selected posts into newspaper pages: front page, category pages, last page. */
-export function buildEpaperPages(posts: EpaperPost[]): EpaperPageData[] {
+export function buildEpaperPages(posts: EpaperPost[], newestFirst = false): EpaperPageData[] {
   if (!posts.length) return [];
-  const sorted = [...posts].sort((a, b) => b.view_count - a.view_count);
+  const sorted = newestFirst ? posts : [...posts].sort((a, b) => b.view_count - a.view_count);
   const front = sorted.slice(0, 7);
   const rest = sorted.slice(7);
   const pages: EpaperPageData[] = [{ no: 1, label: "প্রথম পাতা", posts: front }];
   const groups = new Map<string, EpaperPost[]>();
   for (const p of rest) {
-    const k = EPAPER_CATEGORIES[p.category] ?? "অন্যান্য";
+    const name = categoryName(p.category);
+    const k = EPAPER_CATEGORIES[p.category] ?? (name === p.category ? "অন্যান্য" : name);
     groups.set(k, [...(groups.get(k) ?? []), p]);
   }
   let leftovers: EpaperPost[] = [];
