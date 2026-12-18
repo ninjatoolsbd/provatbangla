@@ -4,7 +4,7 @@
 
 import { adminCloud as supabaseAdmin } from "@/lib/admin-cloud-client.server";
 import { generateTextWithFallback } from "@/lib/ai-providers.server";
-import { SITE_NAME, sanitizeBrand, similarityRatio } from "@/lib/brand-sanitize";
+import { SITE_NAME, hasForeignScript, sanitizeBrand, similarityRatio } from "@/lib/brand-sanitize";
 import { processSourceImageDetailed } from "@/lib/news-media.server";
 import { slugify } from "@/lib/post-utils";
 import { discoverLatest, fetchArticle, sourceHost } from "@/lib/source-fetch.server";
@@ -191,6 +191,16 @@ async function rewrite(
   extraNames: string[] = [],
 ) {
   let news = await rewriteOnce(article, fallbackCategory, sourceLang, false, extraNames);
+  // AI কখনো কখনো কোরিয়ান/চীনা শব্দ ফাঁকে ফাঁকে মিশিয়ে দয় — একবাবার ফিরে লিখিয়ে না হলো লেখাটি থামায়।
+  if (hasForeignScript(`${news.title} ${news.excerpt} ${news.content} ${news.seo_title}`)) {
+    const retry = await rewriteOnce(article, fallbackCategory, sourceLang, true, extraNames).catch(
+      () => null,
+    );
+    if (!retry || hasForeignScript(`${retry.title} ${retry.excerpt} ${retry.content} ${retry.seo_title}`)) {
+      throw new Error("AI-র লেখায় অ-বাংলা অক্ষর মিশেছە");
+    }
+    news = retry;
+  }
   if (sourceLang === "bn" && similarityRatio(article.body, news.content) > 0.2) {
     const retry = await rewriteOnce(article, fallbackCategory, sourceLang, true, extraNames).catch(
       () => null,

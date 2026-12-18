@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { SiteHeader } from "@/components/site-header";
+import { BreakingTicker } from "@/components/breaking-ticker";
 import { SiteFooter } from "@/components/site-footer";
 import { EpaperSection } from "@/components/epaper-section";
 import { HOME_STORY_COUNT, HomeTopStories } from "@/components/latest-posts";
@@ -127,6 +128,7 @@ function Home() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader />
+      <BreakingTicker />
       <main className="mx-auto max-w-[1360px] px-3 py-4 sm:px-4">
         <h1 className="sr-only">প্রভাতবাংলা — সর্বশেষ বাংলা সংবাদ ও খবর</h1>
         <HomeTopStories posts={topStories} />

@@ -7,7 +7,7 @@ import { banglaDateTime, type Post } from "@/lib/posts";
 import { summarize } from "@/lib/post-utils";
 import { getCategoryPostsPage } from "@/lib/public-posts.functions";
 
-export const HOME_STORY_COUNT = 6;
+export const HOME_STORY_COUNT = 7;
 
 export function LatestPosts({ category }: { category: string }) {
   const { data, isPending, isError, isFetching, hasNextPage, fetchNextPage, refetch } =
@@ -84,7 +84,7 @@ export function HomeTopStories({ posts }: { posts: Post[] }) {
   if (!lead) return null;
 
   return (
-    <section className="grid items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-6">
+    <section className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-stretch lg:gap-6">
       <Link
         to="/post/$slug"
         params={{ slug: lead.slug ?? "" }}
@@ -106,10 +106,10 @@ export function HomeTopStories({ posts }: { posts: Post[] }) {
           <NewsImage
             src={lead.image_url}
             alt=""
-            className="aspect-[2/1] max-h-[320px] w-full object-cover"
+            className="aspect-[16/9] w-full object-cover"
             loading="eager"
             width={800}
-            height={400}
+            height={450}
           />
         )}
         <div className="px-4 py-2 sm:px-5 sm:py-3">
@@ -120,9 +120,9 @@ export function HomeTopStories({ posts }: { posts: Post[] }) {
       </Link>
 
       {latest.length > 0 && (
-        <section className="rounded-md border border-border bg-card p-3 sm:p-4">
+        <section className="flex flex-col rounded-md border border-border bg-card p-3 sm:p-4">
           <BarHeading title="সর্বশেষ সংবাদ" slug="sorboshesh" className="mb-1" />
-          <ul className="divide-y divide-border">
+          <ul className="flex flex-1 flex-col justify-between divide-y divide-border">
             {latest.map((post) => (
               <li key={post.id}>
                 <Link
