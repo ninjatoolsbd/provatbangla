@@ -106,10 +106,10 @@ export function HomeTopStories({ posts }: { posts: Post[] }) {
           <NewsImage
             src={lead.image_url}
             alt=""
-            className="aspect-[2/1] max-h-[320px] w-full object-cover"
+            className="aspect-[16/9] w-full object-cover"
             loading="eager"
             width={800}
-            height={400}
+            height={450}
           />
         )}
         <div className="px-4 py-2 sm:px-5 sm:py-3">
