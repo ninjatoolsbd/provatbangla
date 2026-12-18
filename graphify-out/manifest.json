@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "drizzle/migrations/meta/_journal.json": {
-    "mtime": 1797436533.8161583,
-    "seen": 1797437248.7168584,
-    "ast_hash": "913221d91476048e8f2c11cf3163993f",
+    "mtime": 1797609391.3550305,
+    "seen": 1797609458.2291975,
+    "ast_hash": "91c928ab107770c8a3d4d74a24d4cb53",
     "semantic_hash": ""
   },
   "drizzle/schema.ts": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "src/components/latest-posts.tsx": {
-    "mtime": 1797603947.42443,
-    "seen": 1797606136.5649233,
-    "ast_hash": "ac190f6bedb4fc895e5b53aeb52023da",
+    "mtime": 1797609010.53312,
+    "seen": 1797609188.5270998,
+    "ast_hash": "ec4e77330d96945b9a6d9045b2fb3a2a",
     "semantic_hash": ""
   },
   "src/components/live-tv-players.tsx": {
@@ -564,9 +564,9 @@
     "semantic_hash": ""
   },
   "src/lib/admin-cloud-client.server.ts": {
-    "mtime": 1797436534.0074866,
-    "seen": 1797437248.7168584,
-    "ast_hash": "fb413f72974863f27ed82fcd4e9afd46",
+    "mtime": 1797609391.360023,
+    "seen": 1797609458.3366015,
+    "ast_hash": "9971ed17ea97cf8a97a0168aab245591",
     "semantic_hash": ""
   },
   "src/lib/admin-cloud-fallback.server.ts": {
@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "src/lib/public-posts.functions.ts": {
-    "mtime": 1797438371.5158782,
-    "seen": 1797438523.880565,
-    "ast_hash": "91ec245ee7d6dce3eace5ff0e53d52ea",
+    "mtime": 1797609118.9797769,
+    "seen": 1797609188.6052177,
+    "ast_hash": "50ad9e0e6a6bc660820743d6fcf4e1cc",
     "semantic_hash": ""
   },
   "src/lib/r2-fallback.server.ts": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "src/routes/admin/automation.tsx": {
-    "mtime": 1797439891.8303626,
-    "seen": 1797606136.645446,
-    "ast_hash": "fb574d15fa4e64783dfbb4d6f6dcca4a",
+    "mtime": 1797609401.0418558,
+    "seen": 1797609458.4190931,
+    "ast_hash": "7976d04fc8c4acf00d774193137f7629",
     "semantic_hash": ""
   },
   "src/routes/admin/breaking.tsx": {
@@ -1068,9 +1068,9 @@
     "semantic_hash": ""
   },
   "src/routes/archive.tsx": {
-    "mtime": 1797439893.3331218,
-    "seen": 1797606136.645446,
-    "ast_hash": "b376afe94c9e595cebce26edab00d38a",
+    "mtime": 1797609123.5559032,
+    "seen": 1797609188.6891675,
+    "ast_hash": "e3b3f3220c42780930bc04dfe34cf690",
     "semantic_hash": ""
   },
   "src/routes/auth.tsx": {
@@ -1080,9 +1080,9 @@
     "semantic_hash": ""
   },
   "src/routes/category.$slug.tsx": {
-    "mtime": 1797439893.3801253,
-    "seen": 1797606136.645446,
-    "ast_hash": "6cdfeec593e058d3f07fddb0b124b6c0",
+    "mtime": 1797609010.6875124,
+    "seen": 1797609188.690169,
+    "ast_hash": "bc591db250ea92453b2cc6d845f5b976",
     "semantic_hash": ""
   },
   "src/routes/contact.tsx": {
@@ -1092,9 +1092,9 @@
     "semantic_hash": ""
   },
   "src/routes/english.tsx": {
-    "mtime": 1797439893.426736,
-    "seen": 1797606136.645446,
-    "ast_hash": "68062fccf6b6b4f4721fb3ad8ed29ccc",
+    "mtime": 1797609052.8992052,
+    "seen": 1797609188.690169,
+    "ast_hash": "4acc3072e31166e8329e2b621bc37698",
     "semantic_hash": ""
   },
   "src/routes/epaper.tsx": {
@@ -1128,9 +1128,9 @@
     "semantic_hash": ""
   },
   "src/routes/post.$slug.tsx": {
-    "mtime": 1797439893.729034,
-    "seen": 1797606136.645446,
-    "ast_hash": "9fdcb2b7f28c5215be95bb5f412995c4",
+    "mtime": 1797608980.496097,
+    "seen": 1797609188.6941674,
+    "ast_hash": "a39cfb0bc0e4faecc89dc6835e28fa2e",
     "semantic_hash": ""
   },
   "src/routes/privacy-policy.tsx": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "src/lib/seo.ts": {
-    "mtime": 1797440264.552635,
-    "seen": 1797606136.6395826,
-    "ast_hash": "2ec63c9732612fb7c7ffaac824d38c2c",
+    "mtime": 1797608998.6383836,
+    "seen": 1797609188.6052177,
+    "ast_hash": "7c863f88e8135b3baaee41fa1fc6cf51",
     "semantic_hash": ""
   },
   "src/lib/sitemap.ts": {
@@ -1350,9 +1350,9 @@
     "semantic_hash": ""
   },
   "src/routes/sitemap[.]xml.ts": {
-    "mtime": 1797439893.8619044,
-    "seen": 1797606136.645446,
-    "ast_hash": "65b9ae5d6c9dcfec38d388e908b1898c",
+    "mtime": 1797608998.6393836,
+    "seen": 1797609188.7040071,
+    "ast_hash": "a0714241e89c0197f6b416709b950446",
     "semantic_hash": ""
   },
   ".lovable/reviews/seo.md": {

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
 
 import { categories } from "@/lib/news-data";
+import { SITE_URL } from "@/lib/seo";
 import {
   isSitemapRouteIncluded,
   sitemapPathForLocation,
@@ -11,7 +12,6 @@ import {
 } from "@/lib/sitemap";
 import { createPublicServerClient } from "@/lib/supabase-public";
 
-const BASE_URL = "https://provatbangla.com";
 const PAGE_SIZE = 1000;
 
 export const Route = createFileRoute("/sitemap.xml")({
@@ -63,7 +63,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           }
         }
 
-        return new Response(sitemapXML(BASE_URL, entries), {
+        return new Response(sitemapXML(SITE_URL, entries), {
           headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=900" },
         });
       },

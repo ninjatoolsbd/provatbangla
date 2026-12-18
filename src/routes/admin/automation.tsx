@@ -17,6 +17,7 @@ import {
 import { uploadMedia } from "@/lib/media.functions";
 import { categories } from "@/lib/news-data";
 import logoAsset from "@/lib/logo";
+import { SITE_URL } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/automation")({
   staticData: { sitemap: false },
@@ -173,7 +174,7 @@ function AutomationPage() {
     }
   };
 
-  const cronUrl = `${typeof window === "undefined" ? "" : window.location.origin}/api/public/cron-sync?token=${cfg["auto_cron_token"] ?? ""}`;
+  const cronUrl = `${SITE_URL}/api/public/cron-sync?token=${encodeURIComponent(cfg["auto_cron_token"] ?? "")}`;
 
   return (
     <div className="space-y-5">

@@ -48,7 +48,7 @@ export function newsArticleLd(a: {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     mainEntityOfPage: { "@type": "WebPage", "@id": a.url },
-    headline: a.headline.slice(0, 110),
+    headline: a.headline,
     ...(a.description ? { description: a.description } : {}),
     ...(a.image ? { image: [a.image] } : {}),
     ...(a.datePublished ? { datePublished: a.datePublished } : {}),

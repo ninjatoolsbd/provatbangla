@@ -1,8 +1,7 @@
 import { BarHeading } from "@/components/home-widgets";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
-import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
 import * as React from "react";
 import { Facebook, MessageCircle, Twitter, Share2, User, Clock } from "lucide-react";
 
@@ -16,7 +15,7 @@ import { getRelatedPosts } from "@/lib/related-posts.functions";
 import { Reveal } from "@/components/reveal";
 import { cn } from "@/lib/utils";
 import { summarize } from "@/lib/post-utils";
-import { jsonLdScript, newsArticleLd, SITE_URL } from "@/lib/seo";
+import { canonicalLinks, jsonLdScript, newsArticleLd, pageSeoMeta, pageUrl, SITE_URL } from "@/lib/seo";
 import { toast } from "sonner";
 
 
@@ -53,22 +52,14 @@ type PostSearch = {
 };
 
 
-function absolutePublicUrl(value: string | null, version?: string | null) {
+function absolutePublicUrl(value: string | null) {
   if (!value) return null;
   try {
     const url = new URL(value, SITE_URL);
-    if (version) url.searchParams.set("v", version);
-    return url.href;
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
   } catch {
     return null;
   }
-}
-
-function socialImageType(value: string) {
-  const pathname = new URL(value).pathname.toLowerCase();
-  if (pathname.endsWith(".png")) return "image/png";
-  if (pathname.endsWith(".webp")) return "image/webp";
-  return "image/jpeg";
 }
 
 export const Route = createFileRoute("/post/$slug")({
@@ -80,22 +71,14 @@ export const Route = createFileRoute("/post/$slug")({
   },
   loaderDeps: ({ search: { preview } }) => ({ preview }),
   loader: async ({ params, deps: { preview } }) => {
-    let post;
     const decodedSlug = decodeURIComponent(params.slug);
-    try {
-      if (preview) {
-        post = await getPostForPreview({ data: { slug: decodedSlug } });
-      } else {
-        post = await getPublishedPost({ data: { slug: decodedSlug } });
-      }
-    } catch (e) {
-      console.error("Loader fetch error:", e);
-      // Fallback for demo news or not found
-      throw notFound();
-    }
-    
+    const fetchPost = preview ? getPostForPreview : getPublishedPost;
+    const post = await fetchPost({ data: { slug: decodedSlug } });
     if (!post) throw notFound();
-    return { post: post as Post, isPreview: !!preview };
+    const relatedPosts = preview ? [] : await getRelatedPosts({
+      data: { category: post.category, excludeSlug: post.slug ?? decodedSlug, limit: 12 },
+    }).catch(() => []);
+    return { post: post as Post, isPreview: !!preview, relatedPosts };
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
@@ -103,9 +86,13 @@ export const Route = createFileRoute("/post/$slug")({
     }
     const p = loaderData.post;
     const title = p.seo_title || `${p.title} — প্রভাতবাংলা`;
-    const desc = (p.seo_description || summarize(p.excerpt, (p as any).content, 300)).slice(0, 155);
-    const canonical = `${SITE_URL}/post/${encodeURIComponent(p.slug ?? "")}`;
-    const socialImage = absolutePublicUrl(p.image_url, p.updated_at || p.created_at);
+    if (loaderData.isPreview) {
+      return { meta: [{ title }, { name: "robots", content: "noindex" }] };
+    }
+    const desc = p.seo_description?.trim() || summarize(p.excerpt, p.content, 160);
+    const path = `/post/${encodeURIComponent(p.slug ?? "")}`;
+    const canonical = pageUrl(path);
+    const socialImage = absolutePublicUrl(p.image_url);
     
     return {
       meta: [
@@ -116,23 +103,20 @@ export const Route = createFileRoute("/post/$slug")({
         { property: "og:type", content: "article" },
         { property: "og:url", content: canonical },
         { property: "article:published_time", content: p.published_at || p.created_at },
-        { property: "article:section", content: p.category },
+        { property: "article:section", content: categoryName(p.category) },
         { name: "twitter:card", content: "summary_large_image" },
         ...(socialImage
           ? [
               { property: "og:image", content: socialImage },
               { property: "og:image:url", content: socialImage },
-              { property: "og:image:secure_url", content: socialImage },
-              { property: "og:image:type", content: socialImageType(socialImage) },
-              { property: "og:image:width", content: "1200" },
-              { property: "og:image:height", content: "630" },
+              ...(socialImage.startsWith("https://") ? [{ property: "og:image:secure_url", content: socialImage }] : []),
               { property: "og:image:alt", content: p.title },
               { name: "twitter:image", content: socialImage },
               { name: "twitter:image:alt", content: p.title },
             ]
-          : []),
+          : pageSeoMeta(path).filter(({ property }) => property !== "og:url")),
       ],
-      links: [{ rel: "canonical", href: canonical }],
+      links: canonicalLinks(path),
       scripts: [
         jsonLdScript(
           newsArticleLd({
@@ -153,22 +137,8 @@ export const Route = createFileRoute("/post/$slug")({
 });
 
 function PostPage() {
-  const { post, isPreview } = Route.useLoaderData();
+  const { post, isPreview, relatedPosts } = Route.useLoaderData();
   const [activeTab, setActiveTab] = React.useState<"latest" | "popular">("latest");
-
-  const { data: relatedPosts = [] } = useQuery({
-    queryKey: ["related-posts", post.slug, post.category],
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        category: post.category,
-        excludeSlug: post.slug || "",
-        limit: "12",
-      });
-      const res = await fetch(`/api/public/related-posts?${params.toString()}`);
-      if (!res.ok) return [];
-      return res.json();
-    },
-  });
 
   // Prefer same-category items, but top up with site-wide news so small
   // categories never leave the sidebar nearly empty.

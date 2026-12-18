@@ -5,17 +5,18 @@ import { SiteFooter } from "@/components/site-footer";
 import { Globe, Languages, Zap } from "lucide-react";
 
 export const Route = createFileRoute('/english')({
-  staticData: { sitemap: true },
+  staticData: { sitemap: false },
   component: EnglishRedirectPage,
   head: () => ({
     meta: [
       ...pageSeoMeta("/english"),
-      { property: "og:title", content: "English News — Provat Bangla" },
-      { property: "og:description", content: "Latest news from Bangladesh and around the world in English." },
+      { name: "robots", content: "noindex" },
+      { property: "og:title", content: "English Edition Coming Soon — Provat Bangla" },
+      { property: "og:description", content: "The Provat Bangla English edition is under development." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { title: "English News — Provat Bangla" },
-      { name: "description", content: "Latest news from Bangladesh and around the world in English." }
+      { title: "English Edition Coming Soon — Provat Bangla" },
+      { name: "description", content: "The Provat Bangla English edition is under development." }
     ],
     links: canonicalLinks("/english"),
   })
@@ -26,7 +27,7 @@ function EnglishRedirectPage() {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <SiteHeader />
       
-      <main className="flex-1 flex items-center justify-center px-4 py-20">
+      <main lang="en" className="flex-1 flex items-center justify-center px-4 py-20">
         <div className="max-w-md w-full bg-white rounded-xl shadow-lg border border-slate-200 p-8 text-center animate-in fade-in zoom-in duration-500">
           <div className="bg-primary/10 size-20 rounded-full flex items-center justify-center mx-auto mb-6">
             <Globe className="size-10 text-primary animate-pulse" />

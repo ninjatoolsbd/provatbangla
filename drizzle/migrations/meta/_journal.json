@@ -43,6 +43,13 @@
       "when": 1796322689118,
       "tag": "0005_profile_name_from_signup",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797552000000,
+      "tag": "0006_auto_news_canonical_domain",
+      "breakpoints": true
     }
   ]
 }

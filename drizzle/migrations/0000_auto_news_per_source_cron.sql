@@ -16,12 +16,15 @@ BEGIN
       m || ' 4 * * *',
       $cmd$
       SELECT net.http_get(
-        url := 'https://provatbanglanews.com/api/public/cron-sync?limit=1&source=' || s.id
+        url := 'https://provatbangla.com/api/public/cron-sync?limit=1&source=' || s.id
                || '&token=' || (SELECT value FROM public.site_settings WHERE key = 'auto_cron_token'),
         timeout_milliseconds := 300000
       )
       FROM public.auto_sources s
-      WHERE s.enabled = true;
+      WHERE s.enabled = true
+        AND NOT EXISTS (
+          SELECT 1 FROM public.site_settings WHERE key = 'auto_enabled' AND value = 'false'
+        );
       $cmd$
     );
   END LOOP;
