@@ -61,6 +61,17 @@ export function sanitizeBrand(input: string, extraNames: string[] = []): string 
   return out.replace(/\n{3,}/g, "\n\n").trim();
 }
 
+/**
+ * বাংলা, লাতিন ও সংখ্যার বাইরে অ-বাংলা লিপির অক্ষর (কোরিয়ান, চীনা, জাপানি) আছো কি না।
+ * AI রিরাইট কখনো কখনো এধরনের শব্দ ফাঁকে ফাঁকে মিশিয়ে দয়; প্রকাশের আগে সেগুলো ধরা দরকার।
+ */
+const FOREIGN_SCRIPT_RE =
+  /[\u1100-\u11FF\u3040-\u30FF\u3130-\u318F\u31C0-\u31EF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]/;
+
+export function hasForeignScript(text: string): boolean {
+  return FOREIGN_SCRIPT_RE.test(text ?? "");
+}
+
 /** দুই টেক্সটের শব্দ-শিঙ্গল সাদৃশ্য (0-1)। কপি-পেস্ট ধরার জন্য। */
 export function similarityRatio(a: string, b: string): number {
   const shingles = (text: string) => {
