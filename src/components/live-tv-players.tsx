@@ -8,19 +8,27 @@ type Channel = {
   embedUrl?: string;
 };
 
+const youtubeLive = (id: string) =>
+  `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&playsinline=1`;
+
 const CHANNELS: Channel[] = [
   {
     name: "বিটিভি নিউজ",
     color: "#990000",
     liveUrl: "https://btvlive.gov.bd/channel/BTV-News",
-    embedUrl: "https://btvlive.gov.bd/channel/BTV-News",
+    embedUrl: "https://btvlive.gov.bd/channel/BTV-News?autoplay=1&mute=1",
   },
-  { name: "এনটিভি", color: "#006600", liveUrl: "https://www.ntvbd.com/livetv" },
+  {
+    name: "এনটিভি",
+    color: "#006600",
+    liveUrl: "https://www.ntvbd.com/livetv",
+    embedUrl: youtubeLive("bzkwxuW8Z4k"),
+  },
   {
     name: "চ্যানেল ২৪",
     color: "#CC0000",
     liveUrl: "https://www.youtube.com/@channel24digital/live",
-    embedUrl: "https://www.youtube.com/embed/x7Le8MSfhMw?autoplay=1&mute=1&playsinline=1",
+    embedUrl: youtubeLive("x7Le8MSfhMw"),
   },
   {
     name: "আরটিভি",
@@ -32,17 +40,59 @@ const CHANNELS: Channel[] = [
     name: "একাত্তর টিভি",
     color: "#333333",
     liveUrl: "https://www.youtube.com/@EkattorTelevision/live",
-    embedUrl: "https://www.youtube.com/embed/bDQCnQgRdeQ?autoplay=1&mute=1&playsinline=1",
+    embedUrl: youtubeLive("bDQCnQgRdeQ"),
   },
-  { name: "যমুনা টিভি", color: "#660066", liveUrl: "https://www.jamuna.tv/live" },
+  {
+    name: "যমুনা টিভি",
+    color: "#660066",
+    liveUrl: "https://www.jamuna.tv/live",
+    embedUrl: youtubeLive("jtK7ZV9Zwz8"),
+  },
+  {
+    name: "সময় টিভি",
+    color: "#b91c1c",
+    liveUrl: "https://somoynews.com.bd/live-tv",
+    embedUrl: youtubeLive("Gd66yq0Qy8Q"),
+  },
+  {
+    name: "ইনডিপেনডেন্ট টিভি",
+    color: "#166534",
+    liveUrl: "https://www.itvbd.com/itvlive",
+    embedUrl: youtubeLive("-GpTbaAbX5w"),
+  },
+  { name: "ডিবিসি নিউজ", color: "#1e40af", liveUrl: "https://dbcnews.tv/live" },
+  {
+    name: "নিউজ২৪",
+    color: "#9f1239",
+    liveUrl: "https://www.news24bd.tv/live-tv",
+    embedUrl: youtubeLive("uoUNIJjZ0GY"),
+  },
+  {
+    name: "চ্যানেল আই",
+    color: "#047857",
+    liveUrl: "https://www.channelionline.com/live-tv/",
+    embedUrl: youtubeLive("uhdm0-5w6NQ"),
+  },
+  {
+    name: "এটিএন নিউজ",
+    color: "#854d0e",
+    liveUrl: "https://www.youtube.com/@atnnewsltd/live",
+    embedUrl: youtubeLive("oW4IsHsPLYg"),
+  },
 ];
 
 const officialLinkClass =
   "inline-flex items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline";
 
-function ChannelBox({ channel }: { channel: Channel }) {
-  const [playing, setPlaying] = useState(false);
-
+function ChannelBox({
+  channel,
+  playing,
+  onPlay,
+}: {
+  channel: Channel;
+  playing: boolean;
+  onPlay: () => void;
+}) {
   return (
     <div
       className="flex h-full flex-col border-[6px] p-1 shadow-lg sm:border-[10px]"
@@ -73,7 +123,7 @@ function ChannelBox({ channel }: { channel: Channel }) {
           ) : (
             <button
               type="button"
-              onClick={() => setPlaying(true)}
+              onClick={onPlay}
               aria-label={`${channel.name} চালু করুন`}
               className="absolute inset-0 grid h-full w-full place-items-center bg-black"
             >
@@ -89,7 +139,7 @@ function ChannelBox({ channel }: { channel: Channel }) {
             rel="noopener noreferrer"
             className={`${officialLinkClass} absolute inset-0 justify-center text-white`}
           >
-            লাইভ দেখুন <ExternalLink className="size-4" aria-hidden="true" />
+            অফিসিয়াল সাইটে দেখুন <ExternalLink className="size-4" aria-hidden="true" />
           </a>
         )}
       </div>
@@ -109,10 +159,17 @@ function ChannelBox({ channel }: { channel: Channel }) {
 }
 
 export function LiveTvPlayers() {
+  const [playing, setPlaying] = useState<string>();
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
       {CHANNELS.map((c) => (
-        <ChannelBox key={c.name} channel={c} />
+        <ChannelBox
+          key={c.name}
+          channel={c}
+          playing={playing === c.name}
+          onPlay={() => setPlaying(c.name)}
+        />
       ))}
     </div>
   );
