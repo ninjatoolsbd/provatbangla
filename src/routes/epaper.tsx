@@ -1,23 +1,45 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { canonicalLinks, pageSeoMeta } from "@/lib/seo";
-import { Printer, Newspaper } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Newspaper,
+  Printer,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import { useState, type CSSProperties } from "react";
 import { z } from "zod";
 
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { EpaperSheet, bnDate, buildEpaperPages } from "@/components/epaper-sheet";
-import { editionLabel, LIVE_EPAPER_ID, loadEpaper } from "@/lib/epaper-data";
+import {
+  EpaperSheet,
+  bnDate,
+  bnNum,
+  buildEpaperPages,
+  type EpaperPageData,
+} from "@/components/epaper-sheet";
+import { editionDateSchema, editionLabel, LIVE_EPAPER_ID, loadEpaper } from "@/lib/epaper-data";
 
 export const Route = createFileRoute("/epaper")({
   staticData: { sitemap: true },
-  validateSearch: z.object({ id: z.string().optional() }),
-  loaderDeps: ({ search }) => ({ id: search.id }),
-  loader: ({ deps }) => loadEpaper(deps.id),
-  head: () => ({
+  validateSearch: z.object({
+    id: z.string().optional(),
+    date: editionDateSchema.optional().catch(undefined),
+  }),
+  loaderDeps: ({ search }) => ({ id: search.id, date: search.date }),
+  loader: ({ deps }) => loadEpaper(deps.id, deps.date),
+  head: ({ loaderData }) => ({
     meta: [
       ...pageSeoMeta("/epaper"),
+      ...(!loaderData?.edition ? [{ name: "robots", content: "noindex" }] : []),
       { title: "ই-পেপার — প্রভাতবাংলা" },
-      { name: "description", content: "প্রভাতবাংলার সর্বশেষ প্রকাশিত খবর ই-পেপারে পড়ুন ও PDF নামান।" },
+      {
+        name: "description",
+        content: "প্রভাতবাংলার সর্বশেষ প্রকাশিত খবর ই-পেপারে পড়ুন ও PDF নামান।",
+      },
       { property: "og:title", content: "ই-পেপার — প্রভাতবাংলা" },
       { property: "og:description", content: "প্রভাতবাংলার সর্বশেষ প্রকাশিত খবরের ই-পেপার।" },
       { property: "og:type", content: "website" },
@@ -30,63 +52,242 @@ export const Route = createFileRoute("/epaper")({
 
 function EPaperPage() {
   const { editions, edition, posts } = Route.useLoaderData();
-  const pages = buildEpaperPages(posts, edition?.id === LIVE_EPAPER_ID);
+  const { id, date } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const daily = !!date || edition?.id === LIVE_EPAPER_ID;
+  const pages = buildEpaperPages(posts, daily);
   const label = edition ? editionLabel(edition, bnDate) : "";
 
   return (
-    <div className="flex min-h-screen flex-col bg-muted">
-      <div className="print:hidden"><SiteHeader /></div>
-      <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-8">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b-2 border-primary pb-3 print:hidden">
+    <div className="flex min-h-screen flex-col bg-[#f3f1eb] text-slate-900 print:bg-white">
+      <div className="print:hidden">
+        <SiteHeader />
+      </div>
+      <main className="mx-auto w-full max-w-[1360px] flex-1 px-3 py-5 sm:px-6 sm:py-8 print:max-w-none print:p-0">
+        <header className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-emerald-900/20 pb-4 print:hidden">
           <div>
-            <h1 className="flex items-center gap-2 font-display text-3xl font-extrabold">
-              <Newspaper className="size-7 text-primary" /> ই-পেপার
+            <h1 className="flex items-center gap-2 font-display text-3xl font-extrabold text-emerald-950">
+              <Newspaper aria-hidden="true" className="size-7 text-emerald-700" /> প্রভাতবাংলা
+              ই-পেপার
             </h1>
-            {edition && <p className="text-sm text-muted-foreground">সংখ্যা: {label}</p>}
+            {label && <p className="mt-1 text-sm font-medium text-slate-600">{label}</p>}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-end gap-2">
+            {(date || id) && (
+              <Link
+                to="/epaper"
+                search={{}}
+                className="rounded-md px-3 py-2 text-sm font-bold text-emerald-800 hover:underline"
+              >
+                সর্বশেষ সংখ্যা
+              </Link>
+            )}
             {editions.length > 0 && (
               <select
-                value={edition?.id ?? LIVE_EPAPER_ID}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  window.location.href = id === LIVE_EPAPER_ID ? "/epaper" : `/epaper?id=${encodeURIComponent(id)}`;
-                }}
-                className="rounded border border-input bg-background px-2 py-2 text-sm"
-                aria-label="পুরোনো সংখ্যা"
+                value={id ?? ""}
+                onChange={(e) =>
+                  void navigate({
+                    search: e.currentTarget.value ? { id: e.currentTarget.value } : {},
+                  })
+                }
+                className="h-10 rounded-md border border-slate-300 bg-white px-2 text-sm"
+                aria-label="সংরক্ষিত সংখ্যা"
               >
-                <option value={LIVE_EPAPER_ID}>সর্বশেষ সংখ্যা</option>
+                <option value="">সংরক্ষিত সংখ্যা</option>
                 {editions.map((e) => (
-                  <option key={e.id} value={e.id}>{editionLabel(e, bnDate)}</option>
+                  <option key={e.id} value={e.id}>
+                    {editionLabel(e, bnDate)}
+                  </option>
                 ))}
               </select>
             )}
-            {pages.length > 0 && (
+            <form
+              key={date ?? edition?.id}
+              className="flex items-end gap-1"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const chosen = editionDateSchema.safeParse(
+                  new FormData(e.currentTarget).get("date"),
+                );
+                if (chosen.success) void navigate({ search: { date: chosen.data } });
+              }}
+            >
+              <label className="grid gap-1 text-xs font-semibold text-slate-600">
+                তারিখ ধরে পড়ুন
+                <input
+                  name="date"
+                  type="date"
+                  required
+                  defaultValue={date ?? edition?.edition_date}
+                  className="h-10 rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-900"
+                />
+              </label>
               <button
-                onClick={() => window.print()}
-                className="flex items-center gap-1 bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
+                type="submit"
+                className="grid size-10 place-items-center rounded-md bg-emerald-800 text-white hover:bg-emerald-900"
+                aria-label="নির্বাচিত তারিখের সংখ্যা খুলুন"
               >
-                <Printer className="size-4" /> PDF ডাউনলোড / প্রিন্ট
+                <CalendarDays aria-hidden="true" className="size-4" />
               </button>
-            )}
+            </form>
           </div>
-        </div>
+        </header>
 
-        {!edition || !pages.length ? (
-          <div className="py-20 text-center text-muted-foreground">
-            এখনো কোনো ই-পেপার প্রকাশিত হয়নি। <Link to="/" className="text-primary underline">হোমে ফিরুন</Link>
-          </div>
+        {pages.length ? (
+          <EpaperReader key={edition?.id} pages={pages} label={label} daily={daily} />
         ) : (
-          <div className="space-y-8">
-            {pages.map((pg) => (
-              <div key={pg.no} className="break-after-page">
-                <EpaperSheet page={pg} date={label} total={pages.length} />
-              </div>
-            ))}
+          <div className="rounded-lg border border-slate-200 bg-white px-4 py-16 text-center text-slate-600">
+            {date
+              ? `${bnDate(date)} তারিখে কোনো প্রকাশিত খবর পাওয়া যায়নি।`
+              : "এখনো কোনো ই-পেপার প্রকাশিত হয়নি।"}
           </div>
         )}
       </main>
-      <div className="print:hidden"><SiteFooter /></div>
+      <div className="print:hidden">
+        <SiteFooter />
+      </div>
+    </div>
+  );
+}
+
+const readerControl =
+  "inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-2 text-sm font-semibold text-slate-800 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-700 disabled:opacity-40";
+
+function EpaperReader({
+  pages,
+  label,
+  daily,
+}: {
+  pages: EpaperPageData[];
+  label: string;
+  daily: boolean;
+}) {
+  const [page, setPage] = useState(1);
+  const [zoom, setZoom] = useState(100);
+  const active = Math.min(page, pages.length);
+  const turn = (direction: number) =>
+    setPage(Math.max(1, Math.min(pages.length, active + direction)));
+
+  return (
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[12rem_minmax(0,1fr)] print:block">
+      <nav
+        aria-label="ই-পেপারের পাতা"
+        className="min-w-0 rounded-lg border border-[#dbd9cf] bg-white p-3 print:hidden"
+      >
+        <h2 className="mb-2 font-display text-sm font-bold text-emerald-950">সকল পাতা</h2>
+        <div className="flex gap-2 overflow-x-auto pb-1 lg:grid lg:max-h-[70vh] lg:overflow-y-auto">
+          {pages.map((item) => (
+            <button
+              key={item.no}
+              type="button"
+              aria-label={`পৃষ্ঠা ${bnNum(item.no)} · ${item.label}`}
+              aria-current={item.no === active ? "page" : undefined}
+              onClick={() => setPage(item.no)}
+              className="flex w-36 shrink-0 items-center gap-2 rounded-md border border-slate-200 p-2 text-left hover:border-emerald-700 aria-[current=page]:border-emerald-700 aria-[current=page]:bg-emerald-50 lg:w-full"
+            >
+              <span
+                aria-hidden="true"
+                className="flex aspect-[3/4] w-10 shrink-0 flex-col gap-1 overflow-hidden border border-slate-200 bg-white p-1"
+              >
+                <span className="border-b border-emerald-800 pb-0.5 font-display text-[7px] font-bold leading-none">
+                  প্রভাতবাংলা
+                </span>
+                {item.posts[0]?.image_url && (
+                  <img
+                    src={item.posts[0].image_url}
+                    alt=""
+                    loading="lazy"
+                    className="h-4 w-full object-cover"
+                  />
+                )}
+                <span className="line-clamp-2 text-[6px] leading-none">{item.posts[0]?.title}</span>
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs font-bold text-emerald-900">
+                  পৃষ্ঠা {bnNum(item.no)}
+                </span>
+                <span className="line-clamp-2 text-xs leading-snug">{item.label}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </nav>
+      <section
+        aria-label="ই-পেপার রিডার"
+        className="min-w-0 overflow-hidden rounded-lg border border-[#dbd9cf] bg-[#e6e4d9] print:overflow-visible print:border-0 print:bg-white"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-900/15 bg-white p-2 sm:px-4 print:hidden">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              className={readerControl}
+              disabled={active === 1}
+              onClick={() => turn(-1)}
+              aria-label="আগের পাতা"
+            >
+              <ChevronLeft aria-hidden="true" className="size-5" />
+            </button>
+            <span
+              aria-live="polite"
+              className="min-w-16 px-2 text-center text-sm font-bold tabular-nums"
+            >
+              {bnNum(active)} / {bnNum(pages.length)}
+            </span>
+            <button
+              type="button"
+              className={readerControl}
+              disabled={active === pages.length}
+              onClick={() => turn(1)}
+              aria-label="পরের পাতা"
+            >
+              <ChevronRight aria-hidden="true" className="size-5" />
+            </button>
+          </div>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              className={readerControl}
+              disabled={zoom === 100}
+              onClick={() => setZoom(zoom - 25)}
+              aria-label="ছোট করুন"
+            >
+              <ZoomOut aria-hidden="true" className="size-4" />
+            </button>
+            <span aria-live="polite" className="min-w-12 text-center text-sm tabular-nums">
+              {bnNum(zoom)}%
+            </span>
+            <button
+              type="button"
+              className={readerControl}
+              disabled={zoom === 175}
+              onClick={() => setZoom(zoom + 25)}
+              aria-label="বড় করুন"
+            >
+              <ZoomIn aria-hidden="true" className="size-4" />
+            </button>
+            <button
+              type="button"
+              className={readerControl}
+              onClick={() => window.print()}
+              aria-label="PDF / প্রিন্ট"
+            >
+              <Printer aria-hidden="true" className="size-4" />
+              <span className="hidden sm:inline">PDF / প্রিন্ট</span>
+            </button>
+          </div>
+        </div>
+        <div className="overflow-x-auto p-2 [container-type:inline-size] sm:p-5 print:overflow-visible print:p-0 print:[container-type:normal]">
+          {pages.map((item) => (
+            <div
+              key={item.no}
+              style={{ "--paper-zoom": zoom / 100 } as CSSProperties}
+              className={`${item.no === active ? "block" : "hidden"} mx-auto w-[min(100cqw,900px)] [zoom:var(--paper-zoom)] print:block print:w-full print:break-after-page print:[zoom:1] print:last:break-after-auto`}
+            >
+              <EpaperSheet page={item} date={label} total={pages.length} daily={daily} />
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

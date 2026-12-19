@@ -1,5 +1,6 @@
 import logoAsset from "@/lib/logo";
 import { categoryName } from "@/lib/news-data";
+import { Link } from "@tanstack/react-router";
 
 export type EpaperPost = {
   id: string;
@@ -33,10 +34,19 @@ export const bnNum = (n: number | string) =>
   String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)] ?? d);
 
 export const bnDate = (d: string | Date) =>
-  new Date(d).toLocaleDateString("bn-BD", { year: "numeric", month: "long", day: "numeric" });
+  new Date(d).toLocaleDateString("bn-BD", {
+    timeZone: "Asia/Dhaka",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 
 const plain = (html: string) =>
-  html.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
 export const snippet = (p: EpaperPost, len: number) => {
   const t = plain(p.content || p.excerpt || "");
@@ -77,12 +87,23 @@ export function buildEpaperPages(posts: EpaperPost[], newestFirst = false): Epap
 }
 
 function Story({ p, size }: { p: EpaperPost; size: "lead" | "mid" | "small" }) {
-  const head =
-    size === "lead" ? "text-3xl md:text-4xl" : size === "mid" ? "text-xl" : "text-base";
+  const head = size === "lead" ? "text-3xl md:text-4xl" : size === "mid" ? "text-xl" : "text-base";
   const len = size === "lead" ? 700 : size === "mid" ? 320 : 180;
   return (
     <article className="break-inside-avoid border-b border-foreground/20 pb-3 mb-3">
-      <h3 className={`font-display font-extrabold leading-tight ${head}`}>{p.title}</h3>
+      <h3 className={`font-display font-extrabold leading-tight ${head}`}>
+        {p.slug ? (
+          <Link
+            to="/post/$slug"
+            params={{ slug: p.slug }}
+            className="hover:text-primary hover:underline"
+          >
+            {p.title}
+          </Link>
+        ) : (
+          p.title
+        )}
+      </h3>
       {p.image_url && size !== "small" && (
         <img
           src={p.image_url}
@@ -91,7 +112,9 @@ function Story({ p, size }: { p: EpaperPost; size: "lead" | "mid" | "small" }) {
           className={`my-2 w-full object-cover ${size === "lead" ? "aspect-[16/9]" : "aspect-[4/3]"}`}
         />
       )}
-      <p className="text-justify text-[13px] leading-relaxed text-foreground/85">{snippet(p, len)}</p>
+      <p className="text-justify text-[13px] leading-relaxed text-foreground/85">
+        {snippet(p, len)}
+      </p>
     </article>
   );
 }
@@ -100,10 +123,12 @@ export function EpaperSheet({
   page,
   date,
   total,
+  daily = false,
 }: {
   page: EpaperPageData;
   date: string;
   total: number;
+  daily?: boolean;
 }) {
   const [lead, ...others] = page.posts;
   const isFront = page.no === 1;
@@ -111,9 +136,13 @@ export function EpaperSheet({
     <div className="epaper-sheet mx-auto w-full max-w-[900px] bg-card p-5 text-foreground shadow-lg md:p-8">
       {isFront ? (
         <header className="mb-4 border-b-4 border-double border-foreground pb-3 text-center">
-          <img src={logoAsset.url} alt="প্রভাতবাংলা" className="mx-auto h-16 w-auto object-contain md:h-20" />
+          <img
+            src={logoAsset.url}
+            alt="প্রভাতবাংলা"
+            className="mx-auto h-16 w-auto object-contain md:h-20"
+          />
           <div className="mt-2 flex flex-wrap justify-between gap-2 border-t border-foreground/40 pt-1 text-xs font-semibold">
-            <span>সাপ্তাহিক ই-পেপার</span>
+            <span>{daily ? "দৈনিক ই-পেপার" : "সাপ্তাহিক ই-পেপার"}</span>
             <span>{date}</span>
             <span>www.provatbangla.com</span>
           </div>
