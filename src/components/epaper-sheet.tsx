@@ -88,9 +88,10 @@ export function buildEpaperPages(posts: EpaperPost[], newestFirst = false): Epap
 }
 
 const storyStyle = {
-  lead: { headline: "text-[clamp(11px,5.3cqw,52px)] text-emerald-950", length: 1050 },
-  feature: { headline: "text-[clamp(8px,3.1cqw,31px)] text-slate-950", length: 620 },
-  brief: { headline: "text-[clamp(7px,2.6cqw,26px)] text-slate-950", length: 440 },
+  lead: { headline: "text-[5.1cqw] text-red-900", length: 2200 },
+  feature: { headline: "text-[3.05cqw]", length: 1400 },
+  brief: { headline: "text-[2.5cqw]", length: 1200 },
+  photo: { headline: "text-[3.1cqw] text-emerald-950", length: 850 },
 };
 
 function Story({
@@ -106,51 +107,63 @@ function Story({
 }) {
   const { headline, length } = storyStyle[kind];
   const section = EPAPER_CATEGORIES[post.category] ?? categoryName(post.category);
+  const photo = kind === "photo" && post.image_url;
+  const showImage = post.image_url && kind !== "brief" && !photo;
   return (
     <article
-      className={`flex h-full min-h-0 min-w-0 flex-col break-inside-avoid ${selected ? "outline-1 outline-offset-2 outline-emerald-600 print:outline-none" : ""}`}
+      className={`h-full min-h-0 min-w-0 break-inside-avoid overflow-hidden ${photo ? "grid grid-cols-[minmax(0,7fr)_minmax(0,3fr)] gap-[1.5cqw]" : ""} ${selected ? "outline-1 outline-offset-1 outline-emerald-600 print:outline-none" : ""}`}
     >
-      <p className="mb-[0.6cqw] shrink-0 truncate font-bold text-red-800 [font-size:clamp(7px,1.4cqw,13px)]">
-        {section}
-      </p>
-      <h3
-        className={`mb-[1cqw] line-clamp-4 shrink-0 break-words font-display font-extrabold leading-[1.15] ${headline}`}
-      >
-        {onSelect ? (
-          <button
-            type="button"
-            onClick={() => onSelect(post)}
-            aria-pressed={selected ?? false}
-            className="line-clamp-4 w-full cursor-pointer text-left hover:underline focus-visible:outline-2 focus-visible:outline-emerald-700"
-          >
-            {post.title}
-          </button>
-        ) : post.slug ? (
-          <Link to="/post/$slug" params={{ slug: post.slug }} className="hover:underline">
-            {post.title}
-          </Link>
-        ) : (
-          post.title
-        )}
-      </h3>
-      {post.image_url && kind !== "brief" && (
+      {photo && (
         <img
-          src={post.image_url}
+          src={photo}
           alt={post.title}
           loading="lazy"
-          className={`mb-[1cqw] min-h-0 w-full shrink object-cover ${kind === "lead" ? "max-h-[33cqw]" : "max-h-[16cqw]"}`}
+          className="h-full min-h-0 w-full object-cover"
         />
       )}
-      {post.author_name && (
-        <p className="mb-[0.7cqw] shrink-0 truncate border-b border-slate-200 pb-[0.4cqw] font-bold [font-size:clamp(7px,1.4cqw,13px)]">
-          {post.author_name}
+      <div className="flex h-full min-h-0 min-w-0 flex-col">
+        <p className="mb-[0.5cqw] shrink-0 truncate font-bold text-red-900 [font-size:1.45cqw]">
+          {section}
         </p>
-      )}
-      <p
-        className={`min-h-0 overflow-hidden break-words leading-[1.35] text-slate-800 [font-size:clamp(5px,1.5cqw,14px)] ${kind === "lead" ? "columns-2 gap-[1.6cqw] [column-rule:1px_solid_#e2e8f0]" : ""}`}
-      >
-        {snippet(post, length)}
-      </p>
+        <h3
+          className={`mb-[0.85cqw] line-clamp-4 shrink-0 break-words font-display font-extrabold leading-[1.15] ${headline}`}
+        >
+          {onSelect ? (
+            <button
+              type="button"
+              onClick={() => onSelect(post)}
+              aria-pressed={selected ?? false}
+              className="line-clamp-4 w-full cursor-pointer text-left hover:underline focus-visible:outline-2 focus-visible:outline-emerald-700"
+            >
+              {post.title}
+            </button>
+          ) : post.slug ? (
+            <Link to="/post/$slug" params={{ slug: post.slug }} className="hover:underline">
+              {post.title}
+            </Link>
+          ) : (
+            post.title
+          )}
+        </h3>
+        {showImage && (
+          <img
+            src={post.image_url ?? ""}
+            alt={post.title}
+            loading="lazy"
+            className={`mb-[1cqw] w-full shrink-0 object-cover ${kind === "lead" ? "h-[24cqw]" : "h-[13cqw]"}`}
+          />
+        )}
+        {post.author_name && (
+          <p className="mb-[0.6cqw] shrink-0 truncate border-b border-slate-200 pb-[0.4cqw] font-bold [font-size:1.35cqw]">
+            {post.author_name}
+          </p>
+        )}
+        <p
+          className={`min-h-0 overflow-hidden break-words text-justify leading-[1.38] text-slate-800 [font-size:1.46cqw] ${kind === "lead" ? "columns-2 gap-[1.6cqw] [column-rule:1px_solid_#d9d6ce]" : ""}`}
+        >
+          {snippet(post, length)}
+        </p>
+      </div>
     </article>
   );
 }
@@ -172,27 +185,50 @@ export function EpaperSheet({
 }) {
   const [lead, second, third, ...lower] = page.posts;
   const isFront = page.no === 1;
+  const photoStory = [...lower].reverse().find((post) => post.image_url) ?? lower.at(-1);
+  const middle = lower.filter((post) => post !== photoStory);
+  const story = (post: EpaperPost, kind: keyof typeof storyStyle) => (
+    <Story post={post} kind={kind} onSelect={onSelect} selected={post.id === selectedId} />
+  );
   return (
     <div className="epaper-sheet mx-auto flex aspect-[2/3] w-full max-w-[900px] flex-col overflow-hidden bg-white p-[3%] text-slate-950 shadow-lg [container-type:inline-size] print:shadow-none">
       {isFront ? (
-        <header className="mb-[2.2cqw] shrink-0 border-y-[3px] border-emerald-950 pt-[1.8cqw]">
-          <div className="grid grid-cols-[1fr_3fr_1fr] items-end gap-[1.5cqw] pb-[1.5cqw]">
-            <span className="font-bold text-emerald-900 [font-size:clamp(8px,1.6cqw,15px)]">
-              {daily ? "দৈনিক ই-পেপার" : "সাপ্তাহিক ই-পেপার"}
-            </span>
+        <header className="mb-[1.6cqw] shrink-0 border-t-2 border-emerald-950">
+          <div className="flex items-center justify-between border-b border-emerald-950/30 py-[0.7cqw] font-bold text-emerald-950 [font-size:1.65cqw]">
+            <span>{daily ? "দৈনিক ই-পেপার" : "সাপ্তাহিক ই-পেপার"}</span>
+            <time>{date}</time>
+            <span>{bnNum(total)} পৃষ্ঠা</span>
+          </div>
+          <div className="grid grid-cols-[1fr_4fr_1fr] items-center gap-[1cqw] bg-[#f5f2e7] px-[1.2cqw] py-[0.6cqw]">
+            <div className="border-l-2 border-red-800 pl-[0.8cqw] font-bold leading-tight text-emerald-950 [font-size:1.8cqw]">
+              বাংলা সংবাদপত্র
+            </div>
             <img
               src={logoAsset.url}
               alt="প্রভাতবাংলা"
-              className="mx-auto h-[12cqw] w-full object-contain"
+              className="mx-auto h-[17cqw] w-full object-contain"
             />
-            <span className="text-right font-bold text-emerald-900 [font-size:clamp(8px,1.6cqw,15px)]">
-              পৃষ্ঠা {bnNum(total)}
-            </span>
+            <div className="text-right font-bold text-emerald-950 [font-size:1.5cqw]">
+              provatbangla.com
+            </div>
           </div>
-          <div className="flex justify-between gap-2 border-t border-slate-300 py-[0.8cqw] font-semibold [font-size:clamp(8px,1.5cqw,14px)]">
-            <time>{date}</time>
-            <span>provatbangla.com</span>
-          </div>
+          {second && (
+            <div className="flex divide-x divide-white/35 bg-emerald-950 text-white [font-size:1.65cqw]">
+              {[second, third]
+                .filter((post) => post !== undefined)
+                .map((post) => (
+                  <span
+                    key={post.id}
+                    className="flex min-w-0 flex-1 items-center gap-[0.8cqw] px-[1cqw] py-[0.55cqw]"
+                  >
+                    <span aria-hidden="true" className="shrink-0 text-amber-300">
+                      ◆
+                    </span>
+                    <span className="truncate">{post.title}</span>
+                  </span>
+                ))}
+            </div>
+          )}
         </header>
       ) : (
         <header className="mb-[2cqw] flex shrink-0 items-center justify-between gap-2 border-y-2 border-emerald-900 py-[1cqw] font-bold [font-size:clamp(8px,1.7cqw,16px)]">
@@ -204,64 +240,56 @@ export function EpaperSheet({
         </header>
       )}
 
-      <div
-        className={`grid min-h-0 flex-1 ${lower.length ? "grid-rows-[minmax(0,1.2fr)_minmax(0,1fr)]" : ""}`}
-      >
-        {lead && (
-          <div
-            className={`grid min-h-0 gap-[2cqw] ${second ? "grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}
-          >
-            <Story post={lead} kind="lead" onSelect={onSelect} selected={lead.id === selectedId} />
+      {isFront && lead && (
+        <div className="flex min-h-0 flex-1 flex-col gap-[1.5cqw]">
+          <div className="grid min-h-0 flex-[1.65] grid-cols-12 gap-[1.5cqw]">
+            <div
+              className={`min-h-0 ${third ? "col-span-6" : second ? "col-span-8" : "col-span-12"}`}
+            >
+              {story(lead, "lead")}
+            </div>
             {second && (
               <div
-                className={`grid min-h-0 min-w-0 gap-[1.8cqw] border-l border-slate-300 pl-[2cqw] ${third ? "grid-rows-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}
+                className={`min-h-0 border-t-[0.3cqw] border-red-900 bg-[#f4efe1] p-[1cqw] ${third ? "col-span-3" : "col-span-4"}`}
               >
-                <Story
-                  post={second}
-                  kind="feature"
-                  onSelect={onSelect}
-                  selected={second.id === selectedId}
-                />
-                {third && (
-                  <div className="min-h-0 border-t border-slate-300 pt-[1.5cqw]">
-                    <Story
-                      post={third}
-                      kind="brief"
-                      onSelect={onSelect}
-                      selected={third.id === selectedId}
-                    />
-                  </div>
-                )}
+                {story(second, "feature")}
+              </div>
+            )}
+            {third && (
+              <div className="col-span-3 min-h-0 border-l border-[#d9d6ce] pl-[1.1cqw]">
+                {story(third, "brief")}
               </div>
             )}
           </div>
-        )}
-
-        {lower.length > 0 && (
-          <div
-            className={`mt-[2.2cqw] grid min-h-0 grid-cols-3 gap-[2cqw] border-t-2 border-emerald-950 pt-[1.6cqw] ${lower.length > 3 ? "grid-rows-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}
-          >
-            {lower.map((post, index) => (
-              <div
-                key={post.id}
-                className={
-                  index === 3
-                    ? "col-span-3 min-h-0 border-t border-slate-300 pt-[1.6cqw]"
-                    : "min-h-0 min-w-0"
-                }
-              >
-                <Story
-                  post={post}
-                  kind={index === 0 || index === 3 ? "feature" : "brief"}
-                  onSelect={onSelect}
-                  selected={post.id === selectedId}
-                />
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-      <footer className="mt-[2cqw] flex shrink-0 justify-between border-t border-slate-300 pt-[0.8cqw] text-slate-600 [font-size:clamp(7px,1.4cqw,13px)]">
+          {middle.length > 0 && (
+            <div className="grid min-h-0 flex-1 grid-flow-col auto-cols-fr divide-x divide-[#d9d6ce] border-t border-emerald-950 pt-[1cqw]">
+              {middle.map((post, index) => (
+                <div key={post.id} className="min-h-0 min-w-0 px-[1cqw] first:pl-0 last:pr-0">
+                  {story(post, index === 0 ? "feature" : "brief")}
+                </div>
+              ))}
+            </div>
+          )}
+          {photoStory && (
+            <div className="min-h-0 flex-[0.9] border-t border-emerald-950 bg-[#f7f5ed] p-[1cqw]">
+              {story(photoStory, "photo")}
+            </div>
+          )}
+        </div>
+      )}
+      {!isFront && (
+        <div className="grid min-h-0 flex-1 grid-cols-6 auto-rows-fr gap-[1.4cqw]">
+          {page.posts.map((post, index) => (
+            <div
+              key={post.id}
+              className={`min-h-0 min-w-0 border-t border-slate-300 pt-[0.8cqw] ${index === 0 ? (page.posts.length === 1 ? "col-span-6" : "col-span-4") : index === 1 ? "col-span-2" : "col-span-3"}`}
+            >
+              {story(post, index === 0 ? "lead" : index % 2 === 0 ? "feature" : "brief")}
+            </div>
+          ))}
+        </div>
+      )}
+      <footer className="mt-[1.6cqw] flex shrink-0 justify-between border-t-2 border-emerald-950 pt-[0.7cqw] text-slate-600 [font-size:1.45cqw]">
         <span>প্রভাতবাংলা</span>
         <span>
           পৃষ্ঠা {bnNum(page.no)} / {bnNum(total)}
