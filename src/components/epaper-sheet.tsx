@@ -13,6 +13,7 @@ export type EpaperPost = {
   view_count: number;
   published_at: string | null;
   created_at: string;
+  author_name?: string | null;
 };
 
 export const EPAPER_CATEGORIES: Record<string, string> = {
@@ -86,34 +87,48 @@ export function buildEpaperPages(posts: EpaperPost[], newestFirst = false): Epap
   return pages;
 }
 
-function Story({ p, size }: { p: EpaperPost; size: "lead" | "mid" | "small" }) {
-  const head = size === "lead" ? "text-3xl md:text-4xl" : size === "mid" ? "text-xl" : "text-base";
-  const len = size === "lead" ? 700 : size === "mid" ? 320 : 180;
+const storyStyle = {
+  lead: { headline: "text-[clamp(18px,5.3cqw,52px)] text-emerald-950", length: 1050 },
+  feature: { headline: "text-[clamp(13px,3.1cqw,31px)] text-slate-950", length: 620 },
+  brief: { headline: "text-[clamp(11px,2.6cqw,26px)] text-slate-950", length: 440 },
+};
+
+function Story({ post, kind }: { post: EpaperPost; kind: keyof typeof storyStyle }) {
+  const { headline, length } = storyStyle[kind];
+  const section = EPAPER_CATEGORIES[post.category] ?? categoryName(post.category);
   return (
-    <article className="break-inside-avoid border-b border-foreground/20 pb-3 mb-3">
-      <h3 className={`font-display font-extrabold leading-tight ${head}`}>
-        {p.slug ? (
-          <Link
-            to="/post/$slug"
-            params={{ slug: p.slug }}
-            className="hover:text-primary hover:underline"
-          >
-            {p.title}
+    <article className="min-w-0 break-inside-avoid">
+      <p className="mb-[0.6cqw] font-bold text-red-800 [font-size:clamp(7px,1.4cqw,13px)]">
+        {section}
+      </p>
+      <h3
+        className={`mb-[1cqw] break-words font-display font-extrabold leading-[1.15] ${headline}`}
+      >
+        {post.slug ? (
+          <Link to="/post/$slug" params={{ slug: post.slug }} className="hover:underline">
+            {post.title}
           </Link>
         ) : (
-          p.title
+          post.title
         )}
       </h3>
-      {p.image_url && size !== "small" && (
+      {post.image_url && kind !== "brief" && (
         <img
-          src={p.image_url}
-          alt={p.title}
+          src={post.image_url}
+          alt={post.title}
           loading="lazy"
-          className={`my-2 w-full object-cover ${size === "lead" ? "aspect-[16/9]" : "aspect-[4/3]"}`}
+          className="mb-[1cqw] aspect-[2/1] w-full object-cover"
         />
       )}
-      <p className="text-justify text-[13px] leading-relaxed text-foreground/85">
-        {snippet(p, len)}
+      {post.author_name && (
+        <p className="mb-[0.7cqw] border-b border-slate-200 pb-[0.4cqw] font-bold [font-size:clamp(7px,1.4cqw,13px)]">
+          {post.author_name}
+        </p>
+      )}
+      <p
+        className={`break-words leading-[1.38] text-slate-800 [font-size:clamp(7px,1.55cqw,14px)] ${kind === "lead" ? "columns-2 gap-[1.6cqw] [column-rule:1px_solid_#e2e8f0]" : ""}`}
+      >
+        {snippet(post, length)}
       </p>
     </article>
   );
@@ -130,40 +145,78 @@ export function EpaperSheet({
   total: number;
   daily?: boolean;
 }) {
-  const [lead, ...others] = page.posts;
+  const [lead, second, third, ...lower] = page.posts;
   const isFront = page.no === 1;
   return (
-    <div className="epaper-sheet mx-auto w-full max-w-[900px] bg-card p-5 text-foreground shadow-lg md:p-8">
+    <div className="epaper-sheet mx-auto w-full max-w-[900px] bg-white p-[3%] text-slate-950 shadow-lg [container-type:inline-size] print:p-0 print:shadow-none">
       {isFront ? (
-        <header className="mb-4 border-b-4 border-double border-foreground pb-3 text-center">
-          <img
-            src={logoAsset.url}
-            alt="প্রভাতবাংলা"
-            className="mx-auto h-16 w-auto object-contain md:h-20"
-          />
-          <div className="mt-2 flex flex-wrap justify-between gap-2 border-t border-foreground/40 pt-1 text-xs font-semibold">
-            <span>{daily ? "দৈনিক ই-পেপার" : "সাপ্তাহিক ই-পেপার"}</span>
-            <span>{date}</span>
-            <span>www.provatbangla.com</span>
+        <header className="mb-[2.2cqw] border-y-[3px] border-emerald-950 pt-[1.8cqw]">
+          <div className="grid grid-cols-[1fr_3fr_1fr] items-end gap-[1.5cqw] pb-[1.5cqw]">
+            <span className="font-bold text-emerald-900 [font-size:clamp(8px,1.6cqw,15px)]">
+              {daily ? "দৈনিক ই-পেপার" : "সাপ্তাহিক ই-পেপার"}
+            </span>
+            <img
+              src={logoAsset.url}
+              alt="প্রভাতবাংলা"
+              className="mx-auto h-[12cqw] w-full object-contain"
+            />
+            <span className="text-right font-bold text-emerald-900 [font-size:clamp(8px,1.6cqw,15px)]">
+              পৃষ্ঠা {bnNum(total)}
+            </span>
+          </div>
+          <div className="flex justify-between gap-2 border-t border-slate-300 py-[0.8cqw] font-semibold [font-size:clamp(8px,1.5cqw,14px)]">
+            <time>{date}</time>
+            <span>provatbangla.com</span>
           </div>
         </header>
       ) : (
-        <header className="mb-4 flex items-center justify-between border-b-2 border-primary pb-2 text-xs font-semibold">
-          <span>প্রভাতবাংলা · {date}</span>
-          <span className="bg-primary px-3 py-1 font-display text-sm font-bold text-primary-foreground">
-            {page.label}
+        <header className="mb-[2cqw] flex items-center justify-between gap-2 border-y-2 border-emerald-900 py-[1cqw] font-bold [font-size:clamp(8px,1.7cqw,16px)]">
+          <span>প্রভাতবাংলা</span>
+          <span className="font-display text-emerald-900">{page.label}</span>
+          <span>
+            {date} · {bnNum(page.no)}
           </span>
-          <span>পৃষ্ঠা {bnNum(page.no)}</span>
         </header>
       )}
-      {lead && <Story p={lead} size={isFront ? "lead" : "mid"} />}
-      <div className="columns-1 gap-5 sm:columns-2 md:columns-3 [column-rule:1px_solid_hsl(0_0%_80%)]">
-        {others.map((p, i) => (
-          <Story key={p.id} p={p} size={i < 2 ? "mid" : "small"} />
-        ))}
-      </div>
-      <footer className="mt-3 border-t border-foreground/40 pt-1 text-center text-[11px] text-muted-foreground">
-        পৃষ্ঠা {bnNum(page.no)} / {bnNum(total)} · প্রভাতবাংলা
+
+      {lead && (
+        <div
+          className={`grid gap-[2cqw] ${second ? "grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}
+        >
+          <Story post={lead} kind="lead" />
+          {second && (
+            <div className="min-w-0 space-y-[1.8cqw] border-l border-slate-300 pl-[2cqw]">
+              <Story post={second} kind="feature" />
+              {third && (
+                <div className="border-t border-slate-300 pt-[1.5cqw]">
+                  <Story post={third} kind="brief" />
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {lower.length > 0 && (
+        <div className="mt-[2.2cqw] grid grid-cols-3 gap-x-[2cqw] gap-y-[2cqw] border-t-2 border-emerald-950 pt-[1.6cqw]">
+          {lower.map((post, index) => (
+            <div
+              key={post.id}
+              className={
+                index === 3 ? "col-span-3 border-t border-slate-300 pt-[1.6cqw]" : "min-w-0"
+              }
+            >
+              <Story post={post} kind={index === 0 || index === 3 ? "feature" : "brief"} />
+            </div>
+          ))}
+        </div>
+      )}
+
+      <footer className="mt-[2cqw] flex justify-between border-t border-slate-300 pt-[0.8cqw] text-slate-600 [font-size:clamp(7px,1.4cqw,13px)]">
+        <span>প্রভাতবাংলা</span>
+        <span>
+          পৃষ্ঠা {bnNum(page.no)} / {bnNum(total)}
+        </span>
       </footer>
     </div>
   );

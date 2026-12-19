@@ -19,6 +19,7 @@ import {
   bnDate,
   bnNum,
   buildEpaperPages,
+  snippet,
   type EpaperPageData,
 } from "@/components/epaper-sheet";
 import { editionDateSchema, editionLabel, LIVE_EPAPER_ID, loadEpaper } from "@/lib/epaper-data";
@@ -164,6 +165,7 @@ function EpaperReader({
 }) {
   const [page, setPage] = useState(1);
   const [zoom, setZoom] = useState(100);
+  const [textView, setTextView] = useState(false);
   const active = Math.min(page, pages.length);
   const turn = (direction: number) =>
     setPage(Math.max(1, Math.min(pages.length, active + direction)));
@@ -218,6 +220,14 @@ function EpaperReader({
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-900/15 bg-white p-2 sm:px-4 print:hidden">
           <div className="flex items-center gap-1">
+            <button
+              type="button"
+              className={readerControl}
+              aria-pressed={textView}
+              onClick={() => setTextView(!textView)}
+            >
+              টেক্সট ভিউ
+            </button>
             <button
               type="button"
               className={readerControl}
@@ -276,7 +286,28 @@ function EpaperReader({
             </button>
           </div>
         </div>
-        <div className="overflow-x-auto p-2 [container-type:inline-size] sm:p-5 print:overflow-visible print:p-0 print:[container-type:normal]">
+        {textView && (
+          <div className="space-y-5 bg-white p-5 sm:p-8 print:hidden">
+            {pages[active - 1]?.posts.map((post) => (
+              <article key={post.id} className="border-b border-slate-200 pb-4 last:border-0">
+                <h2 className="font-display text-xl font-bold">{post.title}</h2>
+                <p className="mt-2 max-w-prose leading-relaxed">{snippet(post, 900)}</p>
+                {post.slug && (
+                  <Link
+                    to="/post/$slug"
+                    params={{ slug: post.slug }}
+                    className="mt-2 inline-block font-semibold text-emerald-800 hover:underline"
+                  >
+                    পুরো খবর পড়ুন
+                  </Link>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+        <div
+          className={`${textView ? "hidden print:block" : ""} overflow-x-auto p-2 [container-type:inline-size] sm:p-5 print:overflow-visible print:p-0 print:[container-type:normal]`}
+        >
           {pages.map((item) => (
             <div
               key={item.no}

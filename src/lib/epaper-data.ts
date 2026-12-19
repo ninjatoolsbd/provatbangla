@@ -13,7 +13,7 @@ export type EpaperEdition = {
 };
 
 const POST_COLS =
-  "id,title,excerpt,content,category,image_url,slug,view_count,published_at,created_at";
+  "id,title,excerpt,content,category,image_url,slug,author_name,view_count,published_at,created_at";
 export const LIVE_EPAPER_ID = "latest";
 
 const dhakaDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Dhaka", dateStyle: "short" });
