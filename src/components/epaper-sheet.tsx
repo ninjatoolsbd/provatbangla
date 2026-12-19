@@ -93,18 +93,39 @@ const storyStyle = {
   brief: { headline: "text-[clamp(11px,2.6cqw,26px)] text-slate-950", length: 440 },
 };
 
-function Story({ post, kind }: { post: EpaperPost; kind: keyof typeof storyStyle }) {
+function Story({
+  post,
+  kind,
+  onSelect,
+  selected,
+}: {
+  post: EpaperPost;
+  kind: keyof typeof storyStyle;
+  onSelect?: ((post: EpaperPost) => void) | undefined;
+  selected?: boolean | undefined;
+}) {
   const { headline, length } = storyStyle[kind];
   const section = EPAPER_CATEGORIES[post.category] ?? categoryName(post.category);
   return (
-    <article className="min-w-0 break-inside-avoid">
+    <article
+      className={`min-w-0 break-inside-avoid ${selected ? "outline-1 outline-offset-2 outline-emerald-600 print:outline-none" : ""}`}
+    >
       <p className="mb-[0.6cqw] font-bold text-red-800 [font-size:clamp(7px,1.4cqw,13px)]">
         {section}
       </p>
       <h3
         className={`mb-[1cqw] break-words font-display font-extrabold leading-[1.15] ${headline}`}
       >
-        {post.slug ? (
+        {onSelect ? (
+          <button
+            type="button"
+            onClick={() => onSelect(post)}
+            aria-pressed={selected ?? false}
+            className="cursor-pointer text-left hover:underline focus-visible:outline-2 focus-visible:outline-emerald-700"
+          >
+            {post.title}
+          </button>
+        ) : post.slug ? (
           <Link to="/post/$slug" params={{ slug: post.slug }} className="hover:underline">
             {post.title}
           </Link>
@@ -139,11 +160,15 @@ export function EpaperSheet({
   date,
   total,
   daily = false,
+  onSelect,
+  selectedId,
 }: {
   page: EpaperPageData;
   date: string;
   total: number;
   daily?: boolean;
+  onSelect?: (post: EpaperPost) => void;
+  selectedId?: string;
 }) {
   const [lead, second, third, ...lower] = page.posts;
   const isFront = page.no === 1;
@@ -183,13 +208,23 @@ export function EpaperSheet({
         <div
           className={`grid gap-[2cqw] ${second ? "grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}
         >
-          <Story post={lead} kind="lead" />
+          <Story post={lead} kind="lead" onSelect={onSelect} selected={lead.id === selectedId} />
           {second && (
             <div className="min-w-0 space-y-[1.8cqw] border-l border-slate-300 pl-[2cqw]">
-              <Story post={second} kind="feature" />
+              <Story
+                post={second}
+                kind="feature"
+                onSelect={onSelect}
+                selected={second.id === selectedId}
+              />
               {third && (
                 <div className="border-t border-slate-300 pt-[1.5cqw]">
-                  <Story post={third} kind="brief" />
+                  <Story
+                    post={third}
+                    kind="brief"
+                    onSelect={onSelect}
+                    selected={third.id === selectedId}
+                  />
                 </div>
               )}
             </div>
@@ -206,7 +241,12 @@ export function EpaperSheet({
                 index === 3 ? "col-span-3 border-t border-slate-300 pt-[1.6cqw]" : "min-w-0"
               }
             >
-              <Story post={post} kind={index === 0 || index === 3 ? "feature" : "brief"} />
+              <Story
+                post={post}
+                kind={index === 0 || index === 3 ? "feature" : "brief"}
+                onSelect={onSelect}
+                selected={post.id === selectedId}
+              />
             </div>
           ))}
         </div>

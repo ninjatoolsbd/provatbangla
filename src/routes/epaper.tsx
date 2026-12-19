@@ -21,6 +21,7 @@ import {
   buildEpaperPages,
   snippet,
   type EpaperPageData,
+  type EpaperPost,
 } from "@/components/epaper-sheet";
 import { editionDateSchema, editionLabel, LIVE_EPAPER_ID, loadEpaper } from "@/lib/epaper-data";
 
@@ -152,7 +153,7 @@ function EPaperPage() {
 }
 
 const readerControl =
-  "inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-2 text-sm font-semibold text-slate-800 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-700 disabled:opacity-40";
+  "inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-2 text-sm font-semibold text-slate-800 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-700 disabled:opacity-40 aria-pressed:border-emerald-700 aria-pressed:bg-emerald-50 aria-pressed:text-emerald-900";
 
 function EpaperReader({
   pages,
@@ -165,13 +166,25 @@ function EpaperReader({
 }) {
   const [page, setPage] = useState(1);
   const [zoom, setZoom] = useState(100);
-  const [textView, setTextView] = useState(false);
+  const [view, setView] = useState<"split" | "full" | "text">("split");
+  const [storyId, setStoryId] = useState<string>();
   const active = Math.min(page, pages.length);
+  const pageStories = pages[active - 1]?.posts ?? [];
+  const story = pageStories.find((post) => post.id === storyId) ?? pageStories[0];
+  const openStory = (post: EpaperPost) => {
+    setStoryId(post.id);
+    setView("split");
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      requestAnimationFrame(() =>
+        document.getElementById("epaper-selected-story")?.scrollIntoView({ block: "start" }),
+      );
+    }
+  };
   const turn = (direction: number) =>
     setPage(Math.max(1, Math.min(pages.length, active + direction)));
 
   return (
-    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[12rem_minmax(0,1fr)] print:block">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[9rem_minmax(0,1fr)] print:block">
       <nav
         aria-label="ই-পেপারের পাতা"
         className="min-w-0 rounded-lg border border-[#dbd9cf] bg-white p-3 print:hidden"
@@ -220,14 +233,32 @@ function EpaperReader({
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-900/15 bg-white p-2 sm:px-4 print:hidden">
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              className={readerControl}
-              aria-pressed={textView}
-              onClick={() => setTextView(!textView)}
-            >
-              টেক্সট ভিউ
-            </button>
+            <div className="flex flex-wrap gap-1" aria-label="পড়ার ধরন">
+              <button
+                type="button"
+                className={readerControl}
+                aria-pressed={view === "split"}
+                onClick={() => setView("split")}
+              >
+                পাতা ও খবর
+              </button>
+              <button
+                type="button"
+                className={readerControl}
+                aria-pressed={view === "text"}
+                onClick={() => setView("text")}
+              >
+                টেক্সট ভিউ
+              </button>
+              <button
+                type="button"
+                className={readerControl}
+                aria-pressed={view === "full"}
+                onClick={() => setView("full")}
+              >
+                পূর্ণ পাতা
+              </button>
+            </div>
             <button
               type="button"
               className={readerControl}
@@ -286,9 +317,9 @@ function EpaperReader({
             </button>
           </div>
         </div>
-        {textView && (
+        {view === "text" && (
           <div className="space-y-5 bg-white p-5 sm:p-8 print:hidden">
-            {pages[active - 1]?.posts.map((post) => (
+            {pageStories.map((post) => (
               <article key={post.id} className="border-b border-slate-200 pb-4 last:border-0">
                 <h2 className="font-display text-xl font-bold">{post.title}</h2>
                 <p className="mt-2 max-w-prose leading-relaxed">{snippet(post, 900)}</p>
@@ -306,17 +337,67 @@ function EpaperReader({
           </div>
         )}
         <div
-          className={`${textView ? "hidden print:block" : ""} overflow-x-auto p-2 [container-type:inline-size] sm:p-5 print:overflow-visible print:p-0 print:[container-type:normal]`}
+          className={`${view === "split" ? "lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" : ""} print:block`}
         >
-          {pages.map((item) => (
-            <div
-              key={item.no}
-              style={{ "--paper-zoom": zoom / 100 } as CSSProperties}
-              className={`${item.no === active ? "block" : "hidden"} mx-auto w-[min(100cqw,900px)] [zoom:var(--paper-zoom)] print:block print:w-full print:break-after-page print:[zoom:1] print:last:break-after-auto`}
+          <div
+            className={`${view === "text" ? "hidden print:block" : ""} overflow-x-auto p-2 [container-type:inline-size] sm:p-5 print:overflow-visible print:p-0 print:[container-type:normal]`}
+          >
+            {pages.map((item) => (
+              <div
+                key={item.no}
+                style={{ "--paper-zoom": zoom / 100 } as CSSProperties}
+                className={`${item.no === active ? "block" : "hidden"} mx-auto w-[min(100cqw,900px)] [zoom:var(--paper-zoom)] print:block print:w-full print:break-after-page print:[zoom:1] print:last:break-after-auto`}
+              >
+                <EpaperSheet
+                  page={item}
+                  date={label}
+                  total={pages.length}
+                  daily={daily}
+                  onSelect={openStory}
+                  {...(view === "split" && story ? { selectedId: story.id } : {})}
+                />
+              </div>
+            ))}
+          </div>
+          {view === "split" && story && (
+            <aside
+              id="epaper-selected-story"
+              aria-label="নির্বাচিত খবর"
+              className="min-w-0 scroll-mt-24 border-t border-[#dbd9cf] bg-white p-4 sm:p-6 lg:border-t-0 lg:border-l print:hidden"
             >
-              <EpaperSheet page={item} date={label} total={pages.length} daily={daily} />
-            </div>
-          ))}
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b-2 border-emerald-800 pb-2">
+                <span className="font-display font-bold text-emerald-900">নির্বাচিত খবর</span>
+                <span className="text-xs text-slate-600">{label}</span>
+              </div>
+              <article key={story.id}>
+                <h2 className="font-display text-2xl font-extrabold leading-snug text-emerald-950 xl:text-3xl">
+                  {story.title}
+                </h2>
+                {story.author_name && (
+                  <p className="mt-2 text-sm font-bold text-slate-600">{story.author_name}</p>
+                )}
+                {story.image_url && (
+                  <img
+                    src={story.image_url}
+                    alt={story.title}
+                    className="mt-4 aspect-video w-full object-cover"
+                  />
+                )}
+                <p className="mt-4 max-w-prose leading-relaxed text-slate-800">
+                  {snippet(story, 1300)}
+                </p>
+                {story.slug && (
+                  <Link
+                    to="/post/$slug"
+                    params={{ slug: story.slug }}
+                    className="mt-5 inline-block rounded-md bg-emerald-800 px-3 py-2 text-sm font-bold text-white hover:bg-emerald-900"
+                  >
+                    পুরো খবর পড়ুন
+                  </Link>
+                )}
+              </article>
+            </aside>
+          )}
         </div>
       </section>
     </div>
