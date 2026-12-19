@@ -9,7 +9,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { z } from "zod";
 
 import { SiteHeader } from "@/components/site-header";
@@ -166,6 +166,26 @@ function EpaperReader({
 }) {
   const [page, setPage] = useState(1);
   const [zoom, setZoom] = useState(100);
+  const [fitHeight, setFitHeight] = useState(430);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const fit = () => {
+      if (!stage.clientHeight) return;
+      const top = stage.getBoundingClientRect().top + window.scrollY;
+      setFitHeight(Math.max(190, Math.floor(window.innerHeight - top - 12)));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    const observer = new ResizeObserver(fit);
+    observer.observe(stage.closest("main") ?? stage);
+    return () => {
+      window.removeEventListener("resize", fit);
+      observer.disconnect();
+    };
+  }, []);
   const [view, setView] = useState<"split" | "full" | "text">("split");
   const [storyId, setStoryId] = useState<string>();
   const active = Math.min(page, pages.length);
@@ -300,7 +320,7 @@ function EpaperReader({
             <button
               type="button"
               className={readerControl}
-              disabled={zoom === 175}
+              disabled={zoom === 300}
               onClick={() => setZoom(zoom + 25)}
               aria-label="বড় করুন"
             >
@@ -337,16 +357,18 @@ function EpaperReader({
           </div>
         )}
         <div
+          style={{ "--paper-fit-height": `${fitHeight}px` } as CSSProperties}
           className={`${view === "split" ? "lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" : ""} print:block`}
         >
           <div
-            className={`${view === "text" ? "hidden print:block" : ""} overflow-x-auto p-2 [container-type:inline-size] sm:p-5 print:overflow-visible print:p-0 print:[container-type:normal]`}
+            ref={stageRef}
+            className={`${view === "text" ? "hidden print:block" : ""} h-[var(--paper-fit-height)] min-w-0 overflow-auto p-2 [container-type:inline-size] print:h-auto print:overflow-visible print:p-0 print:[container-type:normal]`}
           >
             {pages.map((item) => (
               <div
                 key={item.no}
                 style={{ "--paper-zoom": zoom / 100 } as CSSProperties}
-                className={`${item.no === active ? "block" : "hidden"} mx-auto w-[min(100cqw,900px)] [zoom:var(--paper-zoom)] print:block print:w-full print:break-after-page print:[zoom:1] print:last:break-after-auto`}
+                className={`${item.no === active ? "block" : "hidden"} mx-auto w-[min(100cqw,900px,calc((var(--paper-fit-height)-18px)*2/3))] [zoom:var(--paper-zoom)] print:block print:w-[min(100%,180mm)] print:break-after-page print:[zoom:1] print:last:break-after-auto`}
               >
                 <EpaperSheet
                   page={item}
@@ -363,7 +385,7 @@ function EpaperReader({
             <aside
               id="epaper-selected-story"
               aria-label="নির্বাচিত খবর"
-              className="min-w-0 scroll-mt-24 border-t border-[#dbd9cf] bg-white p-4 sm:p-6 lg:border-t-0 lg:border-l print:hidden"
+              className="min-w-0 scroll-mt-24 lg:max-h-[var(--paper-fit-height)] lg:overflow-y-auto border-t border-[#dbd9cf] bg-white p-4 sm:p-6 lg:border-t-0 lg:border-l print:hidden"
             >
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b-2 border-emerald-800 pb-2">
                 <span className="font-display font-bold text-emerald-900">নির্বাচিত খবর</span>
