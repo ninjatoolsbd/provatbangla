@@ -1,7 +1,7 @@
 # Graph Report - provatbangla  (2026-12-20)
 
 ## Corpus Check
-- 251 files · ~97,233 words
+- 251 files · ~97,404 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 10 file(s) not represented in the graph (top: (none) 5, .toml 3, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ae378653`
+- Built from commit: `baacc58b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -409,15 +409,15 @@ Nodes (8): ArchiveCalendar(), EpaperCard(), LatestPopularTabs(), VideoStrip(), C
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cn()` connect `cn` to `Button`, `cms.ts`, `sidebar.tsx`, `rich-text-editor.tsx`, `news-cards.tsx`, `routes/index.tsx`, `post.$slug.tsx`, `class-variance-authority`, `posts.tsx`, `news-data.ts`, `@tanstack/react-router`, `__root.tsx`, `form.tsx`, `chart.tsx`, `command.tsx`, `pagination.tsx`, `drawer.tsx`, `write.tsx`, `react`, `navigation-menu.tsx`, `home-widgets.tsx`?**
-  _High betweenness centrality (0.208) - this node is a cross-community bridge._
+  _High betweenness centrality (0.203) - this node is a cross-community bridge._
 - **Should `cn` be split into smaller, more focused modules?**
   _Cohesion score 0.06298701298701298 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `Button`, `cn`, `cms.ts`, `dependencies`, `sidebar.tsx`, `users.tsx`, `package.json`, `rich-text-editor.tsx`, `news-cards.tsx`, `ai-providers.server.ts`, `routes/index.tsx`, `admin/epaper.tsx`, `post.$slug.tsx`, `class-variance-authority`, `posts.tsx`, `news-data.ts`, `import.tsx`, `@tanstack/react-router`, `__root.tsx`, `form.tsx`, `chart.tsx`, `command.tsx`, `pagination.tsx`, `drawer.tsx`, `write.tsx`, `navigation-menu.tsx`, `home-widgets.tsx`?**
-  _High betweenness centrality (0.092) - this node is a cross-community bridge._
+  _High betweenness centrality (0.105) - this node is a cross-community bridge._
 - **Should `devDependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.045068027210884355 - nodes in this community are weakly interconnected._
 - **Why does `@tanstack/react-router` connect `@tanstack/react-router` to `cms.ts`, `dependencies`, `sidebar.tsx`, `category.$slug.tsx`, `users.tsx`, `package.json`, `news-cards.tsx`, `ai-providers.server.ts`, `routes/index.tsx`, `admin/epaper.tsx`, `FileRoutesByPath`, `post.$slug.tsx`, `posts.tsx`, `news-data.ts`, `import.tsx`, `__root.tsx`, `sitemap[.]xml.ts`, `write.tsx`, `router.tsx`, `rss[.]xml.ts`, `ads.tsx`, `breaking.tsx`, `cron-sync.ts`, `news-image.$.ts`, `home-widgets.tsx`, `r2.$.ts`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **Should `routeTree.gen.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.038461538461538464 - nodes in this community are weakly interconnected._
 - **Should `cms.ts` be split into smaller, more focused modules?**
