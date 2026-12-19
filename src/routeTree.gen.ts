@@ -14,11 +14,13 @@ import { Route as AboutUsRouteImport } from './routes/about-us'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdvertisementRouteImport } from './routes/advertisement'
 import { Route as ArchiveRouteImport } from './routes/archive'
+import { Route as AtomDotxmlRouteImport } from './routes/atom[.]xml'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as EnglishRouteImport } from './routes/english'
 import { Route as EpaperRouteImport } from './routes/epaper'
 import { Route as MagazineRouteImport } from './routes/magazine'
+import { Route as NewsSitemapDotxmlRouteImport } from './routes/news-sitemap[.]xml'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -75,6 +77,11 @@ const ArchiveRoute = ArchiveRouteImport.update({
   path: '/archive',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AtomDotxmlRoute = AtomDotxmlRouteImport.update({
+  id: '/atom.xml',
+  path: '/atom.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -98,6 +105,11 @@ const EpaperRoute = EpaperRouteImport.update({
 const MagazineRoute = MagazineRouteImport.update({
   id: '/magazine',
   path: '/magazine',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsSitemapDotxmlRoute = NewsSitemapDotxmlRouteImport.update({
+  id: '/news-sitemap.xml',
+  path: '/news-sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
@@ -257,11 +269,13 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/advertisement': typeof AdvertisementRoute
   '/archive': typeof ArchiveRoute
+  '/atom.xml': typeof AtomDotxmlRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/english': typeof EnglishRoute
   '/epaper': typeof EpaperRoute
   '/magazine': typeof MagazineRoute
+  '/news-sitemap.xml': typeof NewsSitemapDotxmlRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -298,11 +312,13 @@ export interface FileRoutesByTo {
   '/about-us': typeof AboutUsRoute
   '/advertisement': typeof AdvertisementRoute
   '/archive': typeof ArchiveRoute
+  '/atom.xml': typeof AtomDotxmlRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/english': typeof EnglishRoute
   '/epaper': typeof EpaperRoute
   '/magazine': typeof MagazineRoute
+  '/news-sitemap.xml': typeof NewsSitemapDotxmlRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -341,11 +357,13 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/advertisement': typeof AdvertisementRoute
   '/archive': typeof ArchiveRoute
+  '/atom.xml': typeof AtomDotxmlRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/english': typeof EnglishRoute
   '/epaper': typeof EpaperRoute
   '/magazine': typeof MagazineRoute
+  '/news-sitemap.xml': typeof NewsSitemapDotxmlRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -385,11 +403,13 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advertisement'
     | '/archive'
+    | '/atom.xml'
     | '/auth'
     | '/contact'
     | '/english'
     | '/epaper'
     | '/magazine'
+    | '/news-sitemap.xml'
     | '/privacy-policy'
     | '/rss.xml'
     | '/sitemap.xml'
@@ -426,11 +446,13 @@ export interface FileRouteTypes {
     | '/about-us'
     | '/advertisement'
     | '/archive'
+    | '/atom.xml'
     | '/auth'
     | '/contact'
     | '/english'
     | '/epaper'
     | '/magazine'
+    | '/news-sitemap.xml'
     | '/privacy-policy'
     | '/rss.xml'
     | '/sitemap.xml'
@@ -468,11 +490,13 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advertisement'
     | '/archive'
+    | '/atom.xml'
     | '/auth'
     | '/contact'
     | '/english'
     | '/epaper'
     | '/magazine'
+    | '/news-sitemap.xml'
     | '/privacy-policy'
     | '/rss.xml'
     | '/sitemap.xml'
@@ -511,11 +535,13 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   AdvertisementRoute: typeof AdvertisementRoute
   ArchiveRoute: typeof ArchiveRoute
+  AtomDotxmlRoute: typeof AtomDotxmlRoute
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
   EnglishRoute: typeof EnglishRoute
   EpaperRoute: typeof EpaperRoute
   MagazineRoute: typeof MagazineRoute
+  NewsSitemapDotxmlRoute: typeof NewsSitemapDotxmlRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -567,6 +593,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArchiveRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/atom.xml': {
+      id: '/atom.xml'
+      path: '/atom.xml'
+      fullPath: '/atom.xml'
+      preLoaderRoute: typeof AtomDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -600,6 +633,13 @@ declare module '@tanstack/react-router' {
       path: '/magazine'
       fullPath: '/magazine'
       preLoaderRoute: typeof MagazineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/news-sitemap.xml': {
+      id: '/news-sitemap.xml'
+      path: '/news-sitemap.xml'
+      fullPath: '/news-sitemap.xml'
+      preLoaderRoute: typeof NewsSitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy-policy': {
@@ -865,11 +905,13 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   AdvertisementRoute: AdvertisementRoute,
   ArchiveRoute: ArchiveRoute,
+  AtomDotxmlRoute: AtomDotxmlRoute,
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
   EnglishRoute: EnglishRoute,
   EpaperRoute: EpaperRoute,
   MagazineRoute: MagazineRoute,
+  NewsSitemapDotxmlRoute: NewsSitemapDotxmlRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

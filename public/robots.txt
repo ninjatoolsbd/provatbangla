@@ -14,3 +14,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://provatbangla.com/sitemap.xml
+Sitemap: https://provatbangla.com/news-sitemap.xml

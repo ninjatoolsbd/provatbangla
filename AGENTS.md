@@ -18,3 +18,4 @@
 - Every route sets `staticData.sitemap` (true/false, `"exclude-subtree"` on `/admin`); `/sitemap.xml` derives static pages from the router and adds categories plus all published posts, paginated; a new route without a decision fails typecheck so nothing private leaks in.
 - Public pages build canonical, og:url, the default share image and JSON-LD through `src/lib/seo.ts`; one helper keeps every page self-referencing the public domain.
 - Route `validateSearch` must return no key for a default value (e.g. no `preview: false`); a defaulted key redirects the canonical URL to a query-string variant.
+- News XML endpoints share public-only paginated reads and XML serialization in news-feeds modules; no-store responses keep each request fresh and query failures must never produce partial XML.

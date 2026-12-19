@@ -21,3 +21,5 @@
 - [ ] `src/lib/public-posts.functions.test.ts` (3 tests) fails inside the framework RPC shim even with the new category function removed; cause not found, unrelated to the SEO change.
 - [x] Correct 576 legacy login/source bylines to the real Bangla author names or প্রভাতবাংলা ডেস্ক, trim four remaining names, prevent bare Latin handles in future imports, and verify the public article plus RSS. Sample /news/$id pages keep their visible content and now carry complete NewsArticle data.
 - [ ] Publish was requested at 16:40 UTC on 2026-12-16; about seven minutes later provatbangla.com still served the old version (no verification tag, /sitemap.xml 404). Re-check the live site before telling the user to verify in Search Console.
+
+- [x] Generate the published-news sitemap on each request with authoritative news publication dates; retain router-derived static pages without invented lastmod. Add a 48-hour news sitemap, latest-50 Atom feed and robots links. Seven tests passed; live dev endpoints returned valid XML with 1743 published news URLs, 75 recent news entries and 50 Atom entries. Publish required for public-site code updates.

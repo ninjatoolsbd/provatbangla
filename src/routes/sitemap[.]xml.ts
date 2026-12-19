@@ -10,9 +10,8 @@ import {
   sitemapXML,
   type SitemapEntry,
 } from "@/lib/sitemap";
-import { createPublicServerClient } from "@/lib/supabase-public";
-
-const PAGE_SIZE = 1000;
+import { postPublicationDate } from "@/lib/news-feeds";
+import { FEED_HEADERS, readPublishedFeedPosts } from "@/lib/news-feeds.server";
 
 export const Route = createFileRoute("/sitemap.xml")({
   staticData: { sitemap: false },
@@ -40,31 +39,18 @@ export const Route = createFileRoute("/sitemap.xml")({
         if (isSitemapRouteIncluded(router.routesById[postRouteId])) {
           // Same visibility filter as the public article page; a failed batch
           // throws so a partial sitemap is never served.
-          const supabase = createPublicServerClient();
-          for (let offset = 0; ; ) {
-            const { data, error } = await supabase
-              .from("posts")
-              .select("slug, published_at, created_at")
-              .eq("status", "published")
-              .order("id")
-              .range(offset, offset + PAGE_SIZE - 1);
-            if (error) throw new Error(error.message);
-            if (data.length === 0) break;
-            for (const row of data) {
-              if (!row.slug) continue;
-              // Same address the article page declares as canonical.
-              const href = `/post/${encodeURIComponent(row.slug)}`;
-              const path = sitemapPathForLocation(router, { pathname: href, publicHref: href }, postRouteId);
-              if (!path) continue;
-              const published = row.published_at ?? row.created_at;
-              entries.push(published ? { path, lastmod: new Date(published).toISOString() } : { path });
-            }
-            offset += data.length;
+          const posts = await readPublishedFeedPosts();
+          for (const row of posts) {
+            // Same address the article page declares as canonical.
+            const href = `/post/${encodeURIComponent(row.slug)}`;
+            const path = sitemapPathForLocation(router, { pathname: href, publicHref: href }, postRouteId);
+            if (!path) continue;
+            entries.push({ path, lastmod: postPublicationDate(row) });
           }
         }
 
         return new Response(sitemapXML(SITE_URL, entries), {
-          headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=900" },
+          headers: { ...FEED_HEADERS, "Content-Type": "application/xml; charset=utf-8" },
         });
       },
     },
