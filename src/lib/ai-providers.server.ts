@@ -162,20 +162,9 @@ export async function testSavedTextAiKey(secretName: TextAiSecretName) {
   return testAiKey(provider.name, key);
 }
 
-export async function testImageAiKey(provider: string, key: string, extra?: string): Promise<{ success: boolean; message: string }> {
+export async function testImageAiKey(provider: string, key: string): Promise<{ success: boolean; message: string }> {
   const testPrompt = "A small red apple on a white background, minimalist style.";
   try {
-    if (provider === "cloudflare") {
-      const accountId = extra || "0d889fc022ab5086c334140058a43637";
-      const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${key}` },
-        body: JSON.stringify({ prompt: testPrompt }),
-      });
-      if (!res.ok) throw new Error(`Cloudflare Error: ${res.status}`);
-      return { success: true, message: "সংযুক্ত হয়েছে: Cloudflare Flux OK" };
-    }
-    
     if (provider === "pollinations") {
       const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(testPrompt)}?nologo=true&private=true&model=flux`;
       const res = await fetch(url, { headers: { Authorization: `Bearer ${key}` } });

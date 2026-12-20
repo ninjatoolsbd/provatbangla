@@ -42,8 +42,6 @@ const settingFields: { key: string; label: string; textarea?: boolean; section?:
   { key: "twitter_url", label: "এক্স (টুইটার) লিংক", section: "site" },
   
   // Image service settings are independent from encrypted text-AI secrets.
-  { key: "CLOUDFLARE_API_TOKEN", label: "Cloudflare API Token (Image)", section: "ai" },
-  { key: "CLOUDFLARE_ACCOUNT_ID", label: "Cloudflare Account ID", section: "ai" },
   { key: "POLLINATIONS_API_KEY", label: "Pollinations API Key (Optional)", section: "ai" },
 ];
 
@@ -104,14 +102,11 @@ function SettingsPage() {
       return;
     }
 
-    const extra = (key === "CLOUDFLARE_API_TOKEN") ? form["CLOUDFLARE_ACCOUNT_ID"] : undefined;
-
-
     setTesting({ ...testing, [key]: true });
     setTestResults({ ...testResults, [key]: null });
 
     try {
-      const result = await testAiKey({ data: { provider: provider as any, key: apiValue.trim(), extra } });
+      const result = await testAiKey({ data: { provider: provider as any, key: apiValue.trim() } });
 
       setTestResults(prev => ({ 
         ...prev, 

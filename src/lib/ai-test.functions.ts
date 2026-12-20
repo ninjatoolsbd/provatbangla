@@ -26,15 +26,14 @@ export const testSavedTextAiKeyFn = createServerFn({ method: "POST" })
 export const testAiKeyFn = createServerFn({ method: "POST" })
   .inputValidator((data) => 
     z.object({ 
-      provider: z.enum(["openrouter", "groq", "cloudflare", "pollinations"]),
+      provider: z.enum(["openrouter", "groq", "pollinations"]),
       key: z.string().min(1),
-      extra: z.string().optional(),
     }).parse(data)
   )
   .handler(async ({ data }) => {
-    if (data.provider === "cloudflare" || data.provider === "pollinations") {
+    if (data.provider === "pollinations") {
       const { testImageAiKey } = await import("./ai-providers.server");
-      return await testImageAiKey(data.provider, data.key, data.extra);
+      return await testImageAiKey(data.provider, data.key);
     }
     return await testAiKey(data.provider, data.key);
   });
