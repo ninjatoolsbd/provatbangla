@@ -35,35 +35,9 @@ async function requestJson(url: string, headers: Record<string, string>, body: o
   catch { throw new Error(`${provider}: উত্তর পড়া যায়নি`); }
 }
 
-async function geminiApi(opts: RequestOptions) {
-  const models = ["gemini-flash-latest", "gemini-3.6-flash", "gemini-2.5-flash", "gemini-pro-latest"];
-  for (const model of models) {
-    for (const version of ["v1beta", "v1"]) {
-      try {
-        const data = await requestJson(
-          `https://generativelanguage.googleapis.com/${version}/models/${model}:generateContent`,
-          { "x-goog-api-key": opts.key },
-          { contents: [{ role: "user", parts: [{ text: `${opts.system}\n\n${opts.prompt}` }] }],
-            generationConfig: { temperature: 0.5, maxOutputTokens: 8192, ...(opts.json ? { responseMimeType: "application/json" } : {}) } },
-          "Gemini",
-        );
-        if (data.candidates?.[0]?.finishReason === "SAFETY") throw new Error("Gemini: নিরাপত্তাজনিত বাধা");
-        const text = data.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text ?? "").join("") ?? "";
-        if (!text.trim()) throw new Error("Gemini: খালি উত্তর");
-        return text;
-      } catch (error) {
-        if (error instanceof Error && error.message === "Gemini: HTTP 404") continue;
-        throw error;
-      }
-    }
-  }
-  throw new Error("Gemini: মডেল পাওয়া যায়নি");
-}
-
 async function runTextProvider(provider: ProviderName, opts: RequestOptions): Promise<string> {
-  if (provider === "gemini") return geminiApi(opts);
   const config = TEXT_AI_PROVIDERS.find(item => item.name === provider);
-  if (!config || !("baseUrl" in config)) throw new Error("অজানা AI প্রোভাইডার");
+  if (!config) throw new Error("অজানা AI প্রোভাইডার");
   const data = await requestJson(`${config.baseUrl}/chat/completions`, {
     Authorization: `Bearer ${opts.key}`,
     ...(provider === "openrouter" ? { "HTTP-Referer": "https://provatbangla.com", "X-Title": "ProvatBangla News Editor" } : {}),
@@ -102,7 +76,7 @@ export async function generateTextWithFallback(args: {
     ...provider,
     keys: provider.secretNames.map(name => process.env[name]?.trim()).filter((key): key is string => Boolean(key)),
   })).filter(provider => provider.keys.length > 0);
-  if (!queue.length) throw new Error("কোনো AI প্রোভাইডার কনফিগার করা নেই (Gemini, FreeModel, Token Router, OpenRouter, Groq)।");
+  if (!queue.length) throw new Error("কোনো AI প্রোভাইডার কনফিগার করা নেই (OpenRouter, Groq)।");
   const errors: string[] = [];
   for (const provider of queue) {
     for (const [index, key] of provider.keys.entries()) {

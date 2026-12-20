@@ -15,19 +15,18 @@ export const getTextAiConfigFn = createServerFn({ method: "POST" })
 
 export const testSavedTextAiKeyFn = createServerFn({ method: "POST" })
   .middleware([requireCloudAuth])
-  .inputValidator((input: unknown) => z.object({ secretName: z.enum(["GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "FREEMODEL_API_KEY", "TOKENROUTER_API_KEY", "OPENROUTER_API_KEY_1", "OPENROUTER_API_KEY_2", "GROQ_API_KEY_1", "GROQ_API_KEY_2"]) }).parse(input))
+  .inputValidator((input: unknown) => z.object({ secretName: z.enum(["OPENROUTER_API_KEY_1", "OPENROUTER_API_KEY_2", "GROQ_API_KEY_1", "GROQ_API_KEY_2"]) }).parse(input))
   .handler(async ({ data, context }) => {
     const { data: isAdmin, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     const { testSavedTextAiKey, assertTextAiAdmin } = await import("./ai-providers.server");
     assertTextAiAdmin(isAdmin, error);
-    if (!TEXT_AI_SECRET_NAMES.includes(data.secretName)) throw new Error("অজানা AI কী");
     return testSavedTextAiKey(data.secretName);
   });
 
 export const testAiKeyFn = createServerFn({ method: "POST" })
   .inputValidator((data) => 
     z.object({ 
-      provider: z.enum(["gemini", "openrouter", "groq", "cloudflare", "pollinations"]),
+      provider: z.enum(["openrouter", "groq", "cloudflare", "pollinations"]),
       key: z.string().min(1),
       extra: z.string().optional(),
     }).parse(data)

@@ -107,36 +107,18 @@ function SettingsPage() {
     const extra = (key === "CLOUDFLARE_API_TOKEN") ? form["CLOUDFLARE_ACCOUNT_ID"] : undefined;
 
 
-    // Handle Gemini keys (either single from the new fields or legacy multiple)
-    const keysToTest = provider.startsWith("gemini") 
-      ? apiValue.split(",").map(k => k.trim()).filter(Boolean)
-      : [apiValue.trim()];
-
     setTesting({ ...testing, [key]: true });
     setTestResults({ ...testResults, [key]: null });
 
     try {
-      let allSuccess = true;
-      let combinedMessage = "";
-
-      for (const k of keysToTest) {
-        const res = await testAiKey({ 
-          data: { 
-            provider: provider as any, 
-            key: k,
-            extra
-          } 
-        });
-        if (!res.success) allSuccess = false;
-        combinedMessage += res.message + "\n";
-      }
+      const result = await testAiKey({ data: { provider: provider as any, key: apiValue.trim(), extra } });
 
       setTestResults(prev => ({ 
         ...prev, 
-        [key]: { success: allSuccess, message: combinedMessage.trim() } 
+        [key]: result
       }));
       
-      if (allSuccess) toast.success(`${provider.toUpperCase()} কানেকশন সফল`);
+      if (result.success) toast.success(`${provider.toUpperCase()} কানেকশন সফল`);
       else toast.error(`${provider.toUpperCase()} কানেকশন ব্যর্থ`);
     } catch (e) {
       setTestResults(prev => ({ 
@@ -212,7 +194,7 @@ function SettingsPage() {
           <h2 className="font-display text-base font-bold text-primary">ছবির AI</h2>
           {settingFields.filter(f => f.section === "ai").map((f) => {
             const fieldKey = f.key || "";
-            const provider = fieldKey.toLowerCase().includes("gemini") ? "gemini" : (fieldKey.split("_")[0]?.toLowerCase() || "");
+            const provider = fieldKey.split("_")[0]?.toLowerCase() || "";
             const result = testResults[fieldKey];
             
             return (
@@ -298,7 +280,7 @@ function SettingsPage() {
         <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
           <li>ডেটাবেস ও অথ: নিজস্ব Supabase প্রজেক্ট</li>
           <li>ছবি স্টোরেজ: Cloudflare R2 (প্রক্সি সহ)</li>
-          <li>AI প্রোভাইডার: Gemini → FreeModel → Token Router → OpenRouter → Groq; Lovable AI বন্ধ</li>
+          <li>AI প্রোভাইডার: OpenRouter → Groq; Lovable AI বন্ধ</li>
         </ul>
       </div>
     </div>
