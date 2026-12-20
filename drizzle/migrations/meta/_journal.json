@@ -50,6 +50,13 @@
       "when": 1797552000000,
       "tag": "0006_auto_news_canonical_domain",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797778397283,
+      "tag": "0007_categories_public_read_active_only",
+      "breakpoints": true
     }
   ]
 }
